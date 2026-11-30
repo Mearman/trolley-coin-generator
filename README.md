@@ -82,7 +82,7 @@ The page size is the drawing's own width and height. A wrong one shrinks or shif
 
 ### Colour depth
 
-Turn on `keep_colour_depth` (**Keep colour depth** under **Images**, off unless changed) to print coloured artwork and text at their set depth. It leaves a narrow groove around every such shape, and trims the coin colour between neighbouring shapes to make room. Shapes keep their drawn size.
+Turn on `keep_colour_depth` (**Keep colour depth** under **Images**, off unless changed) to print coloured artwork and text at their set depth. It leaves a narrow groove around every such shape. Beside the coin colour the shape keeps its drawn size. Where two coloured shapes meet, the higher-numbered colour is trimmed to make the groove, and artwork is trimmed around text. Shapes keep their drawn size.
 
 It has no effect on colour that goes right through, which would come loose: that prints in the outer layers of each face with the coin colour between. To colour the whole thickness, split the object into parts in your slicer and give each part its filament.
 

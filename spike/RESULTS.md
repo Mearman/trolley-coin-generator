@@ -69,8 +69,10 @@ Exports from Parametric Model Maker with `keep_colour_depth` on, sliced with the
 
 - One PNG with text over it, 0.6 mm deep: coloured in the top three layers, as modelled.
 - Two brightness bands, 0.6 mm and 1.4 mm deep: the colours sliced to three and seven layers, as modelled, and cross-sections held 0.13 mm between the colours and between colour and coin.
-- A busy image full of fine detail, with the same two depths, also sliced to three and seven layers. Its two colours still met in a few places much narrower than a printed line. The same image scaled down and rendered by the pinned engine showed no such contact; the file the site rendered from was not reproduced.
+- A screenshot uploaded by accident, full of fine detail, with the same two depths and mitred spacing offsets: the two colours exported as one piece in a few places. The pinned engine reproduced the same pieces from the copy of the image that the upload slot held.
+- The same upload on both faces with chamfered spacing offsets: no piece mixed colours, cross-sections of both faces held 0.13 mm, and each colour sliced to its modelled depth, the 1.4 mm top band having been reduced to 1.2 mm to keep a floor.
+- An upload slot given a PNG 3420 pixels wide held a copy 640 pixels wide.
 
 ## Not yet observed
 
-Splitting the object into parts with the slicer's own command; whether a listing's print profile can carry the penetration settings; the printed effect of a wall gap; shallower depths as separate parts; SVG layers and depth by shade on MakerWorld; the pixel size uploads arrive at; what an upload slot does when left empty; and a printed coin.
+Splitting the object into parts with the slicer's own command; whether a listing's print profile can carry the penetration settings; the printed effect of a wall gap; shallower depths as separate parts; SVG layers and depth by shade on MakerWorld; what an upload slot does when left empty; and a printed coin.
