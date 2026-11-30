@@ -105,7 +105,7 @@ def main() -> None:
             maker(*size).save(WORK / f"{maker.__name__}-{size[0]}x{size[1]}.png")
     Image.new("L", (300, 100), 40).save(WORK / "all-dark.png")
 
-    wanted = sys.argv[1:] or ["calibrate", "colour", "svg", "fit", "mask", "levels"]
+    wanted = sys.argv[1:] or ["calibrate", "colour", "svg", "fit", "mask", "profile", "levels"]
     if "calibrate" in wanted:
         measure("calibrate", {"experiment": "calibrate"})
     if "colour" in wanted:
@@ -134,8 +134,8 @@ def main() -> None:
                     f"{experiment}-{image}", {"experiment": experiment, "image": f"{image}.png"}
                 ):
                     print(f"  bounds={mesh.bounds()} volume={mesh.volume():.0f}")
+    # Noise is left out: one 640 px face of it was far from finished after many times the calibration render.
     if "mask" in wanted:
-        # Noise is left out: a single 640 px noise face ran for minutes without finishing on the build host.
         for kind in ("line_art", "photo"):
             for size in ("640x640", "1024x1024"):
                 image = f"{kind}-{size}.png"
