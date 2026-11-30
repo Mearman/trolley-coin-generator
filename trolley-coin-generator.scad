@@ -56,7 +56,7 @@ keyring_angle = 90; // [0:1:359]
 /* [Images] */
 // Faces that carry artwork
 image_layout = "off"; // [off:None, top:Top, bottom:Bottom, both:Both faces, through:All the way through]
-// Clear rim kept around artwork
+// Clear rim kept around artwork and text
 image_margin = 1.5; // [0.6:0.1:5]
 
 /* [Top image] */
@@ -183,6 +183,62 @@ bottom_page_width = 100; // [1:0.1:2000]
 // SVG layers or separate files: the page height of the drawing
 bottom_page_height = 100; // [1:0.1:2000]
 
+/* [Top text] */
+// First line; leave both lines empty for no text
+top_text = "";
+// Second line: below the first, or on the opposite side of the rim for curved text
+top_text_2 = "";
+// Cut or colour the top text right through the coin
+top_text_through = false;
+// Straight, or curved along the rim starting at the top or bottom
+top_text_layout = "line"; // [line:Straight, arc_top:Curved along the top, arc_bottom:Curved along the bottom]
+// Font
+top_font = "Roboto:style=Bold"; // font
+// Letter height
+top_text_size = 4; // [1.5:0.1:12]
+// Space between letters; curved text is spaced evenly, so adjust this by eye
+top_text_spacing = 1; // [0.6:0.05:2]
+// Move right as seen from this face
+top_text_x = 0; // [-12:0.1:12]
+// Move up as seen from this face
+top_text_y = 0; // [-12:0.1:12]
+// Turn anticlockwise as seen from this face
+top_text_rotation = 0; // [-180:1:180]
+// Print the text in a colour or cut it out
+top_text_style = "colour"; // [colour:Different colour, cutout:Cutout]
+// How deep the text goes into the face
+top_text_depth = 0.6; // [0.2:0.1:2]
+// Filament colour of the text
+top_text_color = "#000000"; // color
+
+/* [Bottom text] */
+// First line; leave both lines empty for no text
+bottom_text = "";
+// Second line: below the first, or on the opposite side of the rim for curved text
+bottom_text_2 = "";
+// Use the top text, with its font and placement, on the bottom too
+bottom_text_repeat = false;
+// Straight, or curved along the rim starting at the top or bottom
+bottom_text_layout = "line"; // [line:Straight, arc_top:Curved along the top, arc_bottom:Curved along the bottom]
+// Font
+bottom_font = "Roboto:style=Bold"; // font
+// Letter height
+bottom_text_size = 4; // [1.5:0.1:12]
+// Space between letters; curved text is spaced evenly, so adjust this by eye
+bottom_text_spacing = 1; // [0.6:0.05:2]
+// Move right as seen from this face
+bottom_text_x = 0; // [-12:0.1:12]
+// Move up as seen from this face
+bottom_text_y = 0; // [-12:0.1:12]
+// Turn anticlockwise as seen from this face
+bottom_text_rotation = 0; // [-180:1:180]
+// Print the text in a colour or cut it out
+bottom_text_style = "colour"; // [colour:Different colour, cutout:Cutout]
+// How deep the text goes into the face
+bottom_text_depth = 0.6; // [0.2:0.1:2]
+// Filament colour of the text
+bottom_text_color = "#000000"; // color
+
 /* [Hidden] */
 $fn = 128;
 // Overshoot that keeps a cutter from sharing a face with what it cuts.
@@ -192,6 +248,10 @@ MIN_FLOOR = 0.4;
 MIN_WALL = 1.2;
 // The thinnest coloured or cut layer.
 MIN_LAYER = 0.2;
+// The slot number that stands for a face's text, which wins over its artwork.
+TEXT = -1;
+// Curved text: the angle each letter takes is its height times this, measured along the rim.
+ARC_ADVANCE = 0.85;
 // Space left between the body and a coloured inlay. Without it the export merges them and the inlay loses its depth.
 GAP = 0.001;
 
@@ -266,11 +326,20 @@ THROUGH = image_layout == "through";
 function recessed(face) = recess_faces == "both" || recess_faces == (face == 0 ? "top" : "bottom");
 function pictured(face) = image_layout == "both" || image_layout == (face == 0 ? "top" : "bottom") || (THROUGH && face == 0);
 
-// Pockets and artwork share the thickness above a floor, split between the faces that use any of it.
-function takes_depth(face) = recessed(face) || (pictured(face) && !THROUGH);
+// The bottom may repeat the top's wording and placement while keeping its own style, depth and colour.
+function wording(face, top, bottom) = face == 0 || bottom_text_repeat ? top : bottom;
+function lines_of(face) = wording(face, [top_text, top_text_2], [bottom_text, bottom_text_2]);
+THROUGH_TEXT = top_text_through && (top_text != "" || top_text_2 != "");
+// Text that goes right through shows on both faces, so it replaces the bottom's own.
+function texted(face) = (lines_of(face)[0] != "" || lines_of(face)[1] != "") && !(THROUGH_TEXT && face == 1);
+
+// Whether a face has artwork or text that stops part of the way through.
+function marked(face) = (pictured(face) && !THROUGH) || (texted(face) && !THROUGH_TEXT);
+// Pockets, artwork and text share the thickness above a floor, split between the faces that use any of it.
+function takes_depth(face) = recessed(face) || marked(face);
 BUDGET = (THICKNESS - MIN_FLOOR) / max(1, (takes_depth(0) ? 1 : 0) + (takes_depth(1) ? 1 : 0));
 function recess_depth_of(face) =
-  recessed(face) ? min(recess_depth, BUDGET - (pictured(face) && !THROUGH ? MIN_LAYER : 0)) : 0;
+  recessed(face) ? min(recess_depth, BUDGET - (marked(face) ? MIN_LAYER : 0)) : 0;
 
 // The bottom may reuse the top's artwork and placement while keeping its own styles, depths and colours.
 function artwork(face, top, bottom) = face == 0 || bottom_source == "same" ? top : bottom;
@@ -285,12 +354,13 @@ function slots_of(face) =
 // Relief uses the first slot's style and colour at every step.
 function look(face, slot) = mode_of(face) == "relief" ? 0 : slot;
 function style_of(face, slot) =
-  (face == 0 ? [top_style, top_style_2, top_style_3] : [bottom_style, bottom_style_2, bottom_style_3])[look(face, slot)];
+  slot == TEXT ? (face == 0 ? top_text_style : bottom_text_style) : (face == 0 ? [top_style, top_style_2, top_style_3] : [bottom_style, bottom_style_2, bottom_style_3])[look(face, slot)];
 function colour_of(face, slot) =
-  (face == 0 ? [top_color, top_color_2, top_color_3] : [bottom_color, bottom_color_2, bottom_color_3])[look(face, slot)];
+  slot == TEXT ? (face == 0 ? top_text_color : bottom_text_color) : (face == 0 ? [top_color, top_color_2, top_color_3] : [bottom_color, bottom_color_2, bottom_color_3])[look(face, slot)];
 function wanted_depth(face, slot) =
-  (face == 0 ? [top_depth, top_depth_2, top_depth_3] : [bottom_depth, bottom_depth_2, bottom_depth_3])[look(face, slot)]
-  * (mode_of(face) == "relief" ? (slot + 1) / levels_of(face) : 1);
+  slot == TEXT ? (face == 0 ? top_text_depth : bottom_text_depth)
+  : (face == 0 ? [top_depth, top_depth_2, top_depth_3] : [bottom_depth, bottom_depth_2, bottom_depth_3])[look(face, slot)]
+    * (mode_of(face) == "relief" ? (slot + 1) / levels_of(face) : 1);
 function image_depth_of(face, slot) = min(wanted_depth(face, slot), BUDGET - recess_depth_of(face));
 
 function bands_of(face) =
@@ -300,6 +370,12 @@ function threshold_of(face, slot) =
   mode_of(face) == "bands" ? bands_of(face)[slot]
   : mode_of(face) == "relief" ? 100 * (levels_of(face) - slot) / (levels_of(face) + 1)
   : artwork(face, top_threshold, bottom_threshold);
+
+if (THROUGH_TEXT && (bottom_text != "" || bottom_text_2 != "" || bottom_text_repeat))
+  echo("The top text goes right through, so the bottom text is left out");
+for (face = [0, 1])
+  if (texted(face) && !THROUGH_TEXT && image_depth_of(face, TEXT) < wanted_depth(face, TEXT))
+    echo(str("Text depth reduced to ", image_depth_of(face, TEXT), " mm to keep a floor"));
 
 for (face = [0, 1])
   if (pictured(face)) {
@@ -456,29 +532,81 @@ module placed_art(face, slot) {
   }
 }
 
+// Letters spread evenly along the rim, upright to someone reading that part of it. `top` chooses the side.
+module arc_text(line, face, top) {
+  size = wording(face, top_text_size, bottom_text_size);
+  radius = INRADIUS - image_margin - size / 2;
+  step = size * ARC_ADVANCE * wording(face, top_text_spacing, bottom_text_spacing) / radius * 180 / PI;
+  baseline = top ? radius - size / 2 : -(radius + size / 2);
+  if (line != "")
+    for (i = [0:len(line) - 1])
+      rotate((top ? -1 : 1) * (i - (len(line) - 1) / 2) * step)
+        translate([0, baseline])
+          text(line[i], size=size, font=wording(face, top_font, bottom_font), halign="center", valign="baseline");
+}
+
+module straight_text(face) {
+  size = wording(face, top_text_size, bottom_text_size);
+  lines = [for (line = lines_of(face)) if (line != "") line];
+  for (i = [0:len(lines) - 1])
+    translate([0, ((len(lines) - 1) / 2 - i) * size * 1.4])
+      text(
+        lines[i], size=size, font=wording(face, top_font, bottom_font), halign="center", valign="center",
+        spacing=wording(face, top_text_spacing, bottom_text_spacing)
+      );
+}
+
+// A face's text, placed and clipped to the rim, reading correctly when its face is towards the viewer.
+module text_area(face) {
+  layout = wording(face, top_text_layout, bottom_text_layout);
+  intersection() {
+    offset(delta=-image_margin) coin_outline();
+    mirror([face, 0, 0])
+      translate([wording(face, top_text_x, bottom_text_x), wording(face, top_text_y, bottom_text_y)])
+        rotate(wording(face, top_text_rotation, bottom_text_rotation)) {
+          if (layout == "line") straight_text(face);
+          else {
+            arc_text(lines_of(face)[0], face, layout == "arc_top");
+            arc_text(lines_of(face)[1], face, layout != "arc_top");
+          }
+        }
+  }
+}
+
 // A slot's own area. Where colours overlap the lower number wins, with a gap so their inlays stay separate. Relief
 // steps are nested on purpose and share one colour.
 module slot_area(face, slot) {
-  difference() {
-    placed_art(face, slot);
-    if (mode_of(face) != "relief")
-      for (earlier = [0:1:slot - 1]) offset(delta=GAP) placed_art(face, earlier);
-  }
+  if (slot == TEXT) text_area(face);
+  else
+    difference() {
+      placed_art(face, slot);
+      if (mode_of(face) != "relief")
+        for (earlier = [0:1:slot - 1]) offset(delta=GAP) placed_art(face, earlier);
+      // Text lies on top of artwork.
+      if (texted(face)) offset(delta=GAP) text_area(face);
+      if (THROUGH_TEXT && face == 1) offset(delta=GAP) text_area(0);
+    }
 }
 
 // The solid a slot occupies. With `cutter` it is slightly larger, for removing from the body.
 module image_solid(face, slot, cutter) {
   grow = cutter ? GAP : 0;
   over = cutter ? EPS : 0;
-  if (THROUGH)
-    translate([0, 0, -over]) linear_extrude(THICKNESS + 2 * over) offset(delta=grow) slot_area(face, slot);
+  if (slot == TEXT ? THROUGH_TEXT : THROUGH)
+    difference() {
+      translate([0, 0, -over]) linear_extrude(THICKNESS + 2 * over) offset(delta=grow) slot_area(face, slot);
+      // Text on either face lies on top of artwork that goes right through.
+      if (slot != TEXT)
+        for (other = [0, 1])
+          if (texted(other)) image_solid(other, TEXT, true);
+    }
   else {
     from_face(face, 0, image_depth_of(face, slot), grow, over)
       offset(delta=grow) difference() {
         slot_area(face, slot);
         if (recessed(face)) recess_shape_2d();
       }
-    // Artwork over a pocket sits on the pocket's floor.
+    // Artwork and text over a pocket sit on the pocket's floor.
     if (recessed(face))
       from_face(face, recess_depth_of(face), image_depth_of(face, slot), grow, over)
         offset(delta=grow) intersection() {
@@ -488,19 +616,19 @@ module image_solid(face, slot, cutter) {
   }
 }
 
+// Every shape a face carries: its text, then its artwork.
+function marks_on(face) =
+  concat(texted(face) ? [TEXT] : [], pictured(face) ? [for (slot = [0:slots_of(face) - 1]) slot] : []);
+
 color(body_color) difference() {
   linear_extrude(THICKNESS) coin_outline();
   voids();
-  for (face = [0, 1])
-    if (pictured(face))
-      for (slot = [0:slots_of(face) - 1]) image_solid(face, slot, true);
+  for (face = [0, 1], slot = marks_on(face)) image_solid(face, slot, true);
 }
 
-for (face = [0, 1])
-  if (pictured(face))
-    for (slot = [0:slots_of(face) - 1])
-      if (style_of(face, slot) == "colour")
-        color(colour_of(face, slot)) difference() {
-          image_solid(face, slot, false);
-          voids();
-        }
+for (face = [0, 1], slot = marks_on(face))
+  if (style_of(face, slot) == "colour")
+    color(colour_of(face, slot)) difference() {
+      image_solid(face, slot, false);
+      voids();
+    }
