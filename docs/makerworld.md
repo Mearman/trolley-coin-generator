@@ -17,7 +17,7 @@ Behaviour that the local tests cannot show. Details of what has been seen are in
 - [x] Brightness bands generate.
 - [ ] Depth by shade generates.
 - [x] A downloaded 3MF slices in Bambu Studio with each coloured shape in its filament.
-- [ ] Coloured shapes keep their depth when sliced. **They do not: the slicer's paint depth settings decide it.**
+- [ ] With **Keep colour depth** on, coloured shapes keep their depth when sliced. With it off they do not: the slicer's paint depth settings decide it.
 - [ ] Artwork that goes right through is coloured all the way. **It is not: only the layers near each face are.**
 - [x] An SVG uploads.
 - [ ] An SVG with layers named `colour1` and `colour2` gives two registered colours.
@@ -39,4 +39,4 @@ Make a trolley (cart) token that fits your coin slot. Pick a real coin or enter 
 
 Artwork tips: use dark shapes on a white background; flatten any transparency onto white first; keep images small and simple, since detailed photographs may time out; an SVG becomes one colour unless its layers are named `colour1` to `colour3`.
 
-Print tips: print flat with 0.2 mm layers or finer; depth shows only in whole layers; print one coin and try it in your trolley before printing a batch.
+Print tips: print flat with 0.2 mm layers or finer; depth shows only in whole layers; the slicer chooses how deep colour goes unless **Keep colour depth** is on, which leaves a thin groove around each coloured shape and does not apply to colour right through; print one coin and try it in your trolley before printing a batch.

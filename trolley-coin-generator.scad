@@ -58,6 +58,8 @@ keyring_angle = 90; // [0:1:359]
 image_layout = "off"; // [off:None, top:Top, bottom:Bottom, both:Both faces, through:All the way through]
 // Clear rim kept around artwork and text
 image_margin = 1.5; // [0.6:0.1:5]
+// Print coloured artwork and text at their set depth, with a thin groove around each shape (no effect right through the coin)
+keep_colour_depth = false;
 
 /* [Top image] */
 // Kind of file to use
@@ -262,8 +264,12 @@ function letter_width(c) =
 ARC_FIT = 0.82;
 // The distance along the rim from the start of a line to the start of letter `i`, in letter heights.
 function line_width(line, i) = i <= 0 ? 0 : line_width(line, i - 1) + letter_width(line[i - 1]);
-// Space left between the body and a coloured inlay. Without it the export merges them and the inlay loses its depth.
+// Space that keeps the body and each coloured inlay as separate shells in the export.
 GAP = 0.001;
+// Bambu Studio joins outlines closer than twice this (`slice_closing_radius` in the profile MakerWorld's export carries) and then chooses the colour depth itself.
+SLICE_CLOSING_RADIUS = 0.049;
+// Space that stays open when sliced: twice the closing radius, plus a margin for outlines the slicer rounds.
+DEPTH_SPACE = 2 * SLICE_CLOSING_RADIUS + 0.032;
 
 // [id, shape, diameter (or constant width), across flats, sides or notches, thickness]
 PRESETS = [
@@ -611,7 +617,12 @@ module text_area(face) {
   }
 }
 
-// A slot's own area. Where colours overlap the lower number wins, with a gap so their inlays stay separate. Relief
+// The space a shape needs around it. Only a coloured shape with a floor can keep its depth: one that goes right through would be left unattached.
+function space_around(face, slot) =
+  keep_colour_depth && style_of(face, slot) == "colour" && !(slot == TEXT ? THROUGH_TEXT : THROUGH) ? DEPTH_SPACE : GAP;
+function space_between(face, slot, other_face, other_slot) = max(space_around(face, slot), space_around(other_face, other_slot));
+
+// A slot's own area. Where colours overlap the lower number wins, with a space so their inlays stay separate. Relief
 // steps are nested on purpose and share one colour.
 module slot_area(face, slot) {
   if (slot == TEXT) text_area(face);
@@ -619,35 +630,37 @@ module slot_area(face, slot) {
     difference() {
       placed_art(face, slot);
       if (mode_of(face) != "relief")
-        for (earlier = [0:1:slot - 1]) offset(delta=GAP) placed_art(face, earlier);
+        for (earlier = [0:1:slot - 1]) offset(delta=space_between(face, slot, face, earlier)) placed_art(face, earlier);
       // Text lies on top of artwork.
-      if (texted(face)) offset(delta=GAP) text_area(face);
-      if (THROUGH_TEXT && face == 1) offset(delta=GAP) text_area(0);
+      if (texted(face)) offset(delta=space_between(face, slot, face, TEXT)) text_area(face);
+      if (THROUGH_TEXT && face == 1) offset(delta=space_between(face, slot, 0, TEXT)) text_area(0);
     }
 }
 
-// The solid a slot occupies. With `cutter` it is slightly larger, for removing from the body.
+// The solid a slot occupies. With `cutter` it is larger, for removing from the body: its floor by `GAP`, its sides by
+// the space the slot needs around it.
 module image_solid(face, slot, cutter) {
-  grow = cutter ? GAP : 0;
+  under = cutter ? GAP : 0;
+  side = cutter ? space_around(face, slot) : 0;
   over = cutter ? EPS : 0;
   if (slot == TEXT ? THROUGH_TEXT : THROUGH)
     difference() {
-      translate([0, 0, -over]) linear_extrude(THICKNESS + 2 * over) offset(delta=grow) slot_area(face, slot);
+      translate([0, 0, -over]) linear_extrude(THICKNESS + 2 * over) offset(delta=side) slot_area(face, slot);
       // Text on either face lies on top of artwork that goes right through.
       if (slot != TEXT)
         for (other = [0, 1])
           if (texted(other)) image_solid(other, TEXT, true);
     }
   else {
-    from_face(face, 0, image_depth_of(face, slot), grow, over)
-      offset(delta=grow) difference() {
+    from_face(face, 0, image_depth_of(face, slot), under, over)
+      offset(delta=side) difference() {
         slot_area(face, slot);
         if (recessed(face)) recess_shape_2d();
       }
     // Artwork and text over a pocket sit on the pocket's floor.
     if (recessed(face))
-      from_face(face, recess_depth_of(face), image_depth_of(face, slot), grow, over)
-        offset(delta=grow) intersection() {
+      from_face(face, recess_depth_of(face), image_depth_of(face, slot), under, over)
+        offset(delta=side) intersection() {
           slot_area(face, slot);
           recess_shape_2d();
         }
