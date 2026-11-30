@@ -23,8 +23,43 @@ custom_thickness = 2.3; // [1:0.01:4]
 // Upload the outline of a custom coin as filled shapes
 outline_svg = "default.svg";
 
+/* [Centre hole] */
+// A hole through the middle
+hole_shape = "off"; // [off:None, circle:Circle, outline:Coin outline]
+// Diameter of a circular hole
+hole_diameter = 8; // [2:0.1:25]
+// Width of the ring left around an outline-shaped hole
+hole_inset = 6; // [1.2:0.1:15]
+
+/* [Centre recess] */
+// Faces with a shallow pocket in the middle
+recess_faces = "off"; // [off:None, top:Top, bottom:Bottom, both:Both]
+// Shape of the pocket
+recess_shape = "circle"; // [circle:Circle, outline:Coin outline]
+// Diameter of a circular pocket
+recess_diameter = 15; // [4:0.1:30]
+// Width of the rim left around an outline-shaped pocket
+recess_inset = 2.5; // [1.2:0.1:12]
+// Depth of each pocket, reduced if needed to keep a floor
+recess_depth = 0.6; // [0.2:0.1:1.6]
+
+/* [Keyring hole] */
+// A small hole near the edge
+keyring = false;
+// Diameter of the keyring hole
+keyring_diameter = 4; // [2:0.1:8]
+// Material left between the keyring hole and the edge
+keyring_margin = 1.6; // [1.2:0.1:4]
+// Position around the coin in degrees; 90 is the top
+keyring_angle = 90; // [0:1:359]
+
 /* [Hidden] */
 $fn = 128;
+// Overshoot that keeps a cutter from sharing a face with what it cuts.
+EPS = 0.01;
+// The least material left under pockets and between a hole and any edge.
+MIN_FLOOR = 0.4;
+MIN_WALL = 1.2;
 
 // [id, shape, diameter (or constant width), across flats, sides or notches, thickness]
 PRESETS = [
@@ -79,6 +114,29 @@ DIAMETER = MATCHES[0][2];
 ACROSS_FLATS = MATCHES[0][3];
 SIDES = MATCHES[0][4];
 THICKNESS = MATCHES[0][5];
+
+// The radius of the largest centred circle inside the outline. An uploaded outline cannot be measured, so its half size stands in.
+INRADIUS = SHAPE == "polygon" ? ACROSS_FLATS / 2
+  : SHAPE == "curve" ? DIAMETER - DIAMETER / (2 * cos(90 / SIDES))
+  : SHAPE == "notched" ? DIAMETER / 2 - NOTCH_DEPTH
+  : DIAMETER / 2;
+
+KEYRING_CENTRE = INRADIUS - keyring_margin - keyring_diameter / 2;
+// A centre hole also has to leave a wall to the keyring hole.
+HOLE_LIMIT = keyring ? KEYRING_CENTRE - keyring_diameter / 2 - MIN_WALL : INRADIUS - MIN_WALL;
+HOLE_DIAMETER = max(0, min(hole_diameter, 2 * HOLE_LIMIT));
+HOLE_INSET = max(hole_inset, INRADIUS - HOLE_LIMIT);
+
+RECESS_TOP = recess_faces == "top" || recess_faces == "both";
+RECESS_BOTTOM = recess_faces == "bottom" || recess_faces == "both";
+RECESS_DEPTH = min(recess_depth, (THICKNESS - MIN_FLOOR) / (recess_faces == "both" ? 2 : 1));
+
+if (hole_shape == "circle" && HOLE_DIAMETER < hole_diameter)
+  echo(str("Centre hole diameter reduced to ", HOLE_DIAMETER, " mm to keep a wall"));
+if (hole_shape == "outline" && HOLE_INSET > hole_inset)
+  echo(str("Centre hole ring widened to ", HOLE_INSET, " mm to clear the keyring hole"));
+if (recess_faces != "off" && RECESS_DEPTH < recess_depth)
+  echo(str("Recess depth reduced to ", RECESS_DEPTH, " mm to keep a floor"));
 
 // A regular polygon cut back to a circle, with a flat edge at the top.
 module polygon_outline(diameter, across_flats, sides) {
@@ -135,4 +193,29 @@ module coin_outline() {
   else sharp_outline();
 }
 
-color(body_color) linear_extrude(THICKNESS) coin_outline();
+// Everything that goes right through the coin.
+module hole_shapes() {
+  if (hole_shape == "circle") circle(d=HOLE_DIAMETER);
+  if (hole_shape == "outline") offset(delta=-HOLE_INSET) coin_outline();
+  if (keyring) rotate(keyring_angle) translate([KEYRING_CENTRE, 0]) circle(d=keyring_diameter);
+}
+
+module recess_shape_2d() {
+  if (recess_shape == "circle")
+    intersection() {
+      circle(d=recess_diameter);
+      offset(delta=-MIN_WALL) coin_outline();
+    }
+  else offset(delta=-recess_inset) coin_outline();
+}
+
+module voids() {
+  translate([0, 0, -EPS]) linear_extrude(THICKNESS + 2 * EPS) hole_shapes();
+  if (RECESS_TOP) translate([0, 0, THICKNESS - RECESS_DEPTH]) linear_extrude(RECESS_DEPTH + EPS) recess_shape_2d();
+  if (RECESS_BOTTOM) translate([0, 0, -EPS]) linear_extrude(RECESS_DEPTH + EPS) recess_shape_2d();
+}
+
+color(body_color) difference() {
+  linear_extrude(THICKNESS) coin_outline();
+  voids();
+}
