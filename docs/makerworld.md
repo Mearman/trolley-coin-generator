@@ -8,16 +8,20 @@
 
 ## Checklist on MakerWorld
 
-Behaviour that the local tests cannot show. Record what you see in an issue.
+Behaviour that the local tests cannot show. Details of what has been seen are in [the experiment results](../spike/RESULTS.md#observed-on-makerworld).
 
-- [ ] The customiser opens, shows each tab, and the font and colour pickers work.
-- [ ] A coin with no artwork generates, including the 12-sided pound and the 20p.
-- [ ] A PNG uploads and generates on one face, then on both. Note how long it takes and any timeout.
-- [ ] Brightness bands and depth by shade generate for the same PNG.
-- [ ] A downloaded 3MF opens in the slicer without repair warnings, each colour is its own part, and the coloured shapes keep their depth when sliced.
-- [ ] Artwork that goes right through shows its colour on both faces.
-- [ ] An SVG uploads; an SVG with layers named `colour1` and `colour2` gives two registered colours.
-- [ ] Two upload slots on one face take two different files.
+- [x] The customiser opens, shows each tab, and has colour and font fields and upload buttons.
+- [x] A coin with no artwork generates (the 12-sided pound).
+- [ ] The 20p generates.
+- [x] A PNG uploads and generates on one face, then on both.
+- [x] Brightness bands generate.
+- [ ] Depth by shade generates.
+- [x] A downloaded 3MF slices in Bambu Studio with each coloured shape in its filament.
+- [ ] Coloured shapes keep their depth when sliced. **They do not: the slicer's paint depth settings decide it.**
+- [ ] Artwork that goes right through is coloured all the way. **It is not: only the layers near each face are.**
+- [x] An SVG uploads.
+- [ ] An SVG with layers named `colour1` and `colour2` gives two registered colours.
+- [x] Two upload slots on one face take two different files.
 - [ ] What an upload slot does when nothing has been uploaded to it.
 - [ ] Whether uploaded PNGs arrive at a different pixel size.
 
