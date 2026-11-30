@@ -5,3 +5,7 @@ __pycache__/
 .ruff_cache/
 .venv/
 build/
+*.3mf
+*.stl
+/default.png
+/default.svg
