@@ -6,7 +6,7 @@
 
 An inlay that shares faces with the coin body is merged into one solid on export. Only the outward faces keep the inlay colour: the inlay's floor and side walls are gone, so its depth is lost, both for a face inlay and for one that goes right through. `--enable lazy-union` did not change this with the geometry wrapped in a module.
 
-Cutting the body's pocket 0.001 mm larger than the inlay keeps the inlay as a closed shell with every face in its colour, and the export stays watertight. Whether MakerWorld and the slicer keep the two shells apart is not yet observed there.
+Cutting the body's pocket 0.001 mm larger than the inlay keeps the inlay as a closed shell with every face in its colour, and the export stays watertight. MakerWorld's export keeps those shells, but the slicer does not take colour depth from them (see below).
 
 ## PNG artwork
 
@@ -27,6 +27,14 @@ Cutting the body's pocket 0.001 mm larger than the inlay keeps the inlay as a cl
 
 `import(layer=...)` selects a named layer. With `center=true` each selection is centred on its own bounds, so layers drift apart. With `center=false` they stay registered with the page origin at its bottom left, but the script cannot ask for the page size, so centring registered layers needs the user to enter it.
 
-## Not yet observed on MakerWorld
+## Observed on MakerWorld
 
-These need a signed-in account: whether the two colour shells survive generation and slicing, whether PNG renders finish within MakerWorld's time limit, what size uploads arrive at, and whether SVG layer selection behaves as it does locally.
+Seen on 2026-11-30 in Parametric Model Maker, with the 3MF sliced by Bambu Studio 02.09.02.62 using the settings the export carries.
+
+- The model loads with its settings tabs, colour fields, font field and upload buttons. A plain coin, one PNG on one face and on both faces, artwork right through, brightness bands, an SVG, one PNG per colour in two upload slots (registered) and curved text all generated. A finely speckled image took several times as long as a simple logo and completed.
+- The 3MF holds one object whose triangles are painted per filament. The body and each coloured shape are still separate closed shells, and a shape's shell has the depth set in the model.
+- **Bambu Studio takes colour depth from its own settings, not from the model.** `top_color_penetration_layers` was 5 and `bottom_color_penetration_layers` 3 in the export. Copies of one export with the coloured shape 0.2, 0.6 and 1.4 mm deep all sliced to the same five coloured layers. Artwork set to go right through was coloured in the top five and bottom three layers only, with the body colour between.
+
+## Not yet observed
+
+Whether changing the slicer's penetration settings, or splitting the object into parts in the slicer, gives other colour depths; SVG layers and depth by shade on MakerWorld; the pixel size uploads arrive at; what an upload slot does when left empty; and a printed coin.

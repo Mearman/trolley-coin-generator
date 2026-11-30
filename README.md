@@ -82,7 +82,8 @@ The page size is the drawing's own width and height. A wrong one shrinks or shif
 
 ## Limits
 
-- Not yet tried on MakerWorld itself: see the [publishing checklist](docs/makerworld.md).
+- **In Bambu Studio, MakerWorld's 3MF does not keep the depth of coloured shapes.** The colour is painted onto the surface and the slicer decides how many layers it goes down (5 from the top and 3 from the bottom with the exported settings). The depth settings therefore do not change how deep a colour prints, and colour set to go right through leaves the body colour in the middle. Cutouts are shapes in the model itself.
+- Some behaviour on MakerWorld is still unobserved: see the [publishing checklist](docs/makerworld.md).
 - Large or grainy images, and several brightness bands, take much longer to render and may exceed MakerWorld's time limit.
 - Cutting artwork or text right through drops enclosed islands, such as the middle of an `O`.
 - Curved text estimates letter widths; adjust the spacing by eye.
