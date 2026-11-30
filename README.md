@@ -27,7 +27,7 @@ cd trolley-coin-generator
 With Docker, from the repository folder:
 
 ```bash
-docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work openscad/openscad:dev.2025-09-22 \
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/work" -w /work openscad/openscad:dev.2025-09-22 \
   openscad --backend Manifold -o coin.3mf -D 'coin="eur_1"' -D 'top_text="HELLO"' -D 'top_font="DejaVu Sans:style=Bold"' trolley-coin-generator.scad
 ```
 
@@ -35,13 +35,50 @@ This writes `coin.3mf`, a 1 euro sized coin with `HELLO` in a second colour. The
 
 With the OpenSCAD application, open `trolley-coin-generator.scad`, show the Customizer from the Window menu, choose your options, render and export a 3MF.
 
-### Artwork files
+### Artwork
 
-Put PNG or SVG files beside the model and name them in the `top_png` or `top_svg` settings (the defaults are `default.png` and `default.svg`), then choose the faces with `image_layout`.
+Put PNG or SVG files beside the model. Settings are the same in the Customizer and on the command line, where each is a `-D 'name=value'` option. The bottom face has the same settings with `bottom_` in place of `top_`.
+
+| Setting | Meaning |
+|---|---|
+| `image_layout` | Which faces carry artwork: `"off"` (the default), `"top"`, `"bottom"`, `"both"` or `"through"` |
+| `top_source` | `"png"` (the default) or `"svg"`; it must be set to `"svg"` for an SVG |
+| `top_png`, `top_svg` | File names, `default.png` and `default.svg` unless changed |
+| `top_style` | `"colour"` (the default) or `"cutout"` |
+| `top_depth`, `top_color` | Depth in millimetres and filament colour |
+| `top_size`, `top_x`, `top_y` | Size and position |
+| `top_threshold`, `top_invert` | PNG only: how dark a pixel must be to count, or use the light pixels instead |
+| `bottom_source` | `"same"` (the default) reuses the top artwork on the bottom, keeping the bottom's own style, depth and colour |
+
+One PNG on the top, from the repository folder with your file saved as `default.png`:
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/work" -w /work openscad/openscad:dev.2025-09-22 \
+  openscad --backend Manifold -o coin.3mf -D 'image_layout="top"' trolley-coin-generator.scad
+```
+
+For an SVG saved as `default.svg`, add `-D 'top_source="svg"'`. Check the output for `WARNING` lines: a missing file gives a warning and a plain coin.
 
 - PNG: dark shapes on a white background. Transparency is ignored, so flatten onto white first. An image needs both darker and lighter pixels than the threshold, or nothing is selected.
 - SVG: filled shapes (convert strokes to paths). Fill colours are not read.
-- Several colours from SVG: name layers `colour1`, `colour2` and `colour3`, or use one file per colour with the same page size, and enter that page width and height.
+
+### Several colours or depths
+
+Set `top_mode`, then give each colour its own `top_style`, `top_depth` and `top_color`, with `_2` or `_3` on the end for the second and third. `top_colours` says how many (2 unless changed).
+
+| `top_mode` | Needs | Also set |
+|---|---|---|
+| `"bands"` | PNG | `top_band_1` to `top_band_3`: rising darkness limits |
+| `"relief"` | PNG | `top_levels` and `top_depth`; darker is deeper |
+| `"layers"` | SVG with layers named `colour1` to `colour3` | `top_page_width` and `top_page_height` |
+| `"files"` with PNG | `top_png`, `top_png_2`, `top_png_3`, all the same pixel size | |
+| `"files"` with SVG | `top_svg`, `top_svg_2`, `top_svg_3` | `top_page_width` and `top_page_height`, the same for every file |
+
+The page size is the drawing's own width and height. A wrong one shrinks or shifts the artwork without a warning.
+
+### Text
+
+`top_text` and `top_text_2` hold the lines; `top_text_layout` is `"line"`, `"arc_top"` or `"arc_bottom"`.
 
 ## Limits
 

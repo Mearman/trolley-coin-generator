@@ -310,6 +310,31 @@ PRESETS = [
 NOTCH_DEPTH = 0.3;
 NOTCH_RADIUS = 1.8;
 
+// A setting typed by hand must be one of the choices the customiser offers, or the coin would silently differ.
+CHOICES = [
+  ["custom_shape", custom_shape, ["round", "polygon", "curve", "svg"]],
+  ["hole_shape", hole_shape, ["off", "circle", "outline"]],
+  ["recess_faces", recess_faces, ["off", "top", "bottom", "both"]],
+  ["recess_shape", recess_shape, ["circle", "outline"]],
+  ["image_layout", image_layout, ["off", "top", "bottom", "both", "through"]],
+  ["top_source", top_source, ["png", "svg"]],
+  ["top_mode", top_mode, ["single", "bands", "relief", "layers", "files"]],
+  ["top_style", top_style, ["colour", "cutout"]],
+  ["top_style_2", top_style_2, ["colour", "cutout"]],
+  ["top_style_3", top_style_3, ["colour", "cutout"]],
+  ["bottom_source", bottom_source, ["same", "png", "svg"]],
+  ["bottom_mode", bottom_mode, ["single", "bands", "relief", "layers", "files"]],
+  ["bottom_style", bottom_style, ["colour", "cutout"]],
+  ["bottom_style_2", bottom_style_2, ["colour", "cutout"]],
+  ["bottom_style_3", bottom_style_3, ["colour", "cutout"]],
+  ["top_text_layout", top_text_layout, ["line", "arc_top", "arc_bottom"]],
+  ["top_text_style", top_text_style, ["colour", "cutout"]],
+  ["bottom_text_layout", bottom_text_layout, ["line", "arc_top", "arc_bottom"]],
+  ["bottom_text_style", bottom_text_style, ["colour", "cutout"]],
+];
+for (choice = CHOICES)
+  assert(len([for (value = choice[2]) if (value == choice[1]) value]) == 1, str("unknown ", choice[0], ": ", choice[1]));
+
 CUSTOM = ["custom", custom_shape, custom_diameter, custom_across_flats, custom_sides, custom_thickness];
 MATCHES = [for (row = concat(PRESETS, [CUSTOM])) if (row[0] == coin) row];
 assert(len(MATCHES) == 1, str("unknown coin: ", coin));
