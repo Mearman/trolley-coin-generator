@@ -35,6 +35,20 @@ Seen on 2026-11-30 in Parametric Model Maker, with the 3MF sliced by Bambu Studi
 - The 3MF holds one object whose triangles are painted per filament. The body and each coloured shape are still separate closed shells, and a shape's shell has the depth set in the model.
 - **Bambu Studio takes colour depth from its own settings, not from the model.** `top_color_penetration_layers` was 5 and `bottom_color_penetration_layers` 3 in the export. Copies of one export with the coloured shape 0.2, 0.6 and 1.4 mm deep all sliced to the same five coloured layers. Artwork set to go right through was coloured in the top five and bottom three layers only, with the body colour between.
 
+## Ways of keeping colour depth
+
+Edited copies of MakerWorld exports, sliced with the same Bambu Studio version. The coin is 2.8 mm (14 layers of 0.2 mm), with a coloured shape either 1.4 mm deep or right through.
+
+| Copy | 1.4 mm shape, coloured layers | Right through, coloured layers | Wall contact |
+|---|---|---|---|
+| Each closed shell its own part with its own filament, coloured shells unpainted | top 7 | all 14 | coloured and body walls meet |
+| Both penetration settings set to 7 | top 7 | all 14 | coloured and body walls meet |
+| Walls of each coloured shell moved 0.15 mm inwards, one object | top 7 | all 14 | an unfilled strip between coloured and body walls |
+
+- Separate parts follow the shapes in the file. The export observed is a single object, and no way was found for the model to ask for parts.
+- The penetration settings apply to every coloured shape, whatever depth the model gives it. Right through needs the top and bottom values together to cover every layer of the coin.
+- The wall gap leaves a right-through shape without a join to the body along its sides, so it is not a usable fix.
+
 ## Not yet observed
 
-Whether changing the slicer's penetration settings, or splitting the object into parts in the slicer, gives other colour depths; SVG layers and depth by shade on MakerWorld; the pixel size uploads arrive at; what an upload slot does when left empty; and a printed coin.
+Splitting the object into parts with the slicer's own command; whether a listing's print profile can carry the penetration settings; a wall gap narrower than 0.15 mm; shallower depths as separate parts; SVG layers and depth by shade on MakerWorld; the pixel size uploads arrive at; what an upload slot does when left empty; and a printed coin.
