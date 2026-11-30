@@ -26,8 +26,9 @@ def test_outline_shaped_hole_leaves_a_ring_of_the_chosen_width(model: Path) -> N
     mesh = build(model, coin="gbp_1", hole_shape="outline", hole_inset=5)
 
     inner = [(x, y) for x, y, z in mesh.vertices if z == 0 and math.hypot(x, y) < 8]
-    assert len(inner) == 12, "the hole follows the twelve sides"
+    # The pound's flats and its trimmed corners both move in by the ring width.
     assert max(y for _, y in inner) == pytest.approx(23.03 / 2 - 5, abs=1e-3)
+    assert max(math.hypot(x, y) for x, y in inner) == pytest.approx(23.43 / 2 - 5, abs=1e-3)
 
 
 def test_oversized_hole_is_reduced_to_keep_a_wall(model: Path) -> None:
