@@ -29,7 +29,7 @@ Make a trolley (cart) token that fits your coin slot. Pick a real coin or enter 
 
 1. Choose your coin under **Coin**.
 2. Optionally add holes under **Centre hole**, **Centre recess** and **Keyring hole**.
-3. For artwork, choose the faces under **Images**, then upload a PNG or SVG under **Top image**.
+3. For artwork, choose the faces under **Images**, then under **Top image** choose PNG or SVG as the kind of file and upload it. For several colours also choose how the artwork becomes shapes, and for SVG layers or separate SVG files enter the drawing's page width and height under **Top colours**.
 4. For text, type it under **Top text** or **Bottom text**.
 5. Generate, download and print.
 
