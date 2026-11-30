@@ -23,7 +23,7 @@ Behaviour that the local tests cannot show. Details of what has been seen are in
 - [ ] An SVG with layers named `colour1` and `colour2` gives two registered colours.
 - [x] Two upload slots on one face take two different files.
 - [ ] What an upload slot does when nothing has been uploaded to it.
-- [ ] Whether uploaded PNGs arrive at a different pixel size.
+- [ ] Whether uploaded PNGs arrive at a different pixel size. **A wide one is held as a 640 pixel wide copy.**
 
 ## Listing text
 
