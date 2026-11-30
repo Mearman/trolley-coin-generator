@@ -54,6 +54,32 @@ class Mesh:
         xs, ys, zs = zip(*self.vertices, strict=True)
         return (min(xs), min(ys), min(zs)), (max(xs), max(ys), max(zs))
 
+    def shells(self) -> list[Mesh]:
+        """Split into connected pieces, each keeping the colours of its own triangles."""
+        root = list(range(len(self.vertices)))
+
+        def find(i: int) -> int:
+            while root[i] != i:
+                root[i] = root[root[i]]
+                i = root[i]
+            return i
+
+        for a, b, c in self.triangles:
+            root[find(b)] = find(a)
+            root[find(c)] = find(a)
+        pieces: dict[int, Mesh] = {}
+        renumbered: dict[int, int] = {}
+        for triangle, colour in zip(self.triangles, self.colours, strict=True):
+            piece = pieces.setdefault(find(triangle[0]), Mesh([], [], []))
+            for i in triangle:
+                if i not in renumbered:
+                    renumbered[i] = len(piece.vertices)
+                    piece.vertices.append(self.vertices[i])
+            a, b, c = (renumbered[i] for i in triangle)
+            piece.triangles.append((a, b, c))
+            piece.colours.append(colour)
+        return list(pieces.values())
+
     def is_watertight(self) -> bool:
         """True when every directed edge is matched by exactly one edge running the other way."""
         edges: Counter[tuple[int, int]] = Counter()

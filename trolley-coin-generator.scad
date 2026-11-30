@@ -53,6 +53,60 @@ keyring_margin = 1.6; // [1.2:0.1:4]
 // Position around the coin in degrees; 90 is the top
 keyring_angle = 90; // [0:1:359]
 
+/* [Images] */
+// Faces that carry artwork
+image_layout = "off"; // [off:None, top:Top, bottom:Bottom, both:Both faces, through:All the way through]
+// Clear rim kept around artwork
+image_margin = 1.5; // [0.6:0.1:5]
+
+/* [Top image] */
+// Kind of file to use
+top_source = "png"; // [png:PNG, svg:SVG]
+// PNG artwork: dark shapes on an opaque light background
+top_png = "default.png";
+// SVG artwork made of filled shapes
+top_svg = "default.svg";
+// Longest side of the artwork as a percentage of the space inside the rim
+top_size = 70; // [10:1:150]
+// Move right as seen from this face
+top_x = 0; // [-12:0.1:12]
+// Move up as seen from this face
+top_y = 0; // [-12:0.1:12]
+// How dark a PNG pixel must be to belong to the shape, in percent
+top_threshold = 50; // [1:1:99]
+// Use the light pixels of a PNG instead of the dark ones
+top_invert = false;
+// Print the shape in a colour or cut it out
+top_style = "colour"; // [colour:Different colour, cutout:Cutout]
+// How deep the shape goes into the face
+top_depth = 0.6; // [0.2:0.1:2]
+// Filament colour of the shape
+top_color = "#000000"; // color
+
+/* [Bottom image] */
+// Kind of file to use
+bottom_source = "same"; // [same:Same artwork as the top, png:PNG, svg:SVG]
+// PNG artwork: dark shapes on an opaque light background
+bottom_png = "default.png";
+// SVG artwork made of filled shapes
+bottom_svg = "default.svg";
+// Longest side of the artwork as a percentage of the space inside the rim
+bottom_size = 70; // [10:1:150]
+// Move right as seen from this face
+bottom_x = 0; // [-12:0.1:12]
+// Move up as seen from this face
+bottom_y = 0; // [-12:0.1:12]
+// How dark a PNG pixel must be to belong to the shape, in percent
+bottom_threshold = 50; // [1:1:99]
+// Use the light pixels of a PNG instead of the dark ones
+bottom_invert = false;
+// Print the shape in a colour or cut it out
+bottom_style = "colour"; // [colour:Different colour, cutout:Cutout]
+// How deep the shape goes into the face
+bottom_depth = 0.6; // [0.2:0.1:2]
+// Filament colour of the shape
+bottom_color = "#000000"; // color
+
 /* [Hidden] */
 $fn = 128;
 // Overshoot that keeps a cutter from sharing a face with what it cuts.
@@ -60,6 +114,10 @@ EPS = 0.01;
 // The least material left under pockets and between a hole and any edge.
 MIN_FLOOR = 0.4;
 MIN_WALL = 1.2;
+// The thinnest coloured or cut layer.
+MIN_LAYER = 0.2;
+// Space left between the body and a coloured inlay. Without it the export merges them and the inlay loses its depth.
+GAP = 0.001;
 
 // [id, shape, diameter (or constant width), across flats, sides or notches, thickness]
 PRESETS = [
@@ -127,16 +185,33 @@ HOLE_LIMIT = keyring ? KEYRING_CENTRE - keyring_diameter / 2 - MIN_WALL : INRADI
 HOLE_DIAMETER = max(0, min(hole_diameter, 2 * HOLE_LIMIT));
 HOLE_INSET = max(hole_inset, INRADIUS - HOLE_LIMIT);
 
-RECESS_TOP = recess_faces == "top" || recess_faces == "both";
-RECESS_BOTTOM = recess_faces == "bottom" || recess_faces == "both";
-RECESS_DEPTH = min(recess_depth, (THICKNESS - MIN_FLOOR) / (recess_faces == "both" ? 2 : 1));
+// Faces are numbered 0 (top) and 1 (bottom).
+THROUGH = image_layout == "through";
+function recessed(face) = recess_faces == "both" || recess_faces == (face == 0 ? "top" : "bottom");
+function pictured(face) = image_layout == "both" || image_layout == (face == 0 ? "top" : "bottom") || (THROUGH && face == 0);
+
+// Pockets and artwork share the thickness above a floor, split between the faces that use any of it.
+function takes_depth(face) = recessed(face) || (pictured(face) && !THROUGH);
+BUDGET = (THICKNESS - MIN_FLOOR) / max(1, (takes_depth(0) ? 1 : 0) + (takes_depth(1) ? 1 : 0));
+function recess_depth_of(face) =
+  recessed(face) ? min(recess_depth, BUDGET - (pictured(face) && !THROUGH ? MIN_LAYER : 0)) : 0;
+function image_depth_of(face) = min(face == 0 ? top_depth : bottom_depth, BUDGET - recess_depth_of(face));
+
+// The bottom may reuse the top's artwork and placement while keeping its own style, depth and colour.
+function artwork(face, top, bottom) = face == 0 || bottom_source == "same" ? top : bottom;
+function style_of(face) = face == 0 ? top_style : bottom_style;
+function colour_of(face) = face == 0 ? top_color : bottom_color;
 
 if (hole_shape == "circle" && HOLE_DIAMETER < hole_diameter)
   echo(str("Centre hole diameter reduced to ", HOLE_DIAMETER, " mm to keep a wall"));
 if (hole_shape == "outline" && HOLE_INSET > hole_inset)
   echo(str("Centre hole ring widened to ", HOLE_INSET, " mm to clear the keyring hole"));
-if (recess_faces != "off" && RECESS_DEPTH < recess_depth)
-  echo(str("Recess depth reduced to ", RECESS_DEPTH, " mm to keep a floor"));
+for (face = [0, 1]) {
+  if (recessed(face) && recess_depth_of(face) < recess_depth)
+    echo(str("Recess depth reduced to ", recess_depth_of(face), " mm to keep a floor"));
+  if (pictured(face) && !THROUGH && image_depth_of(face) < (face == 0 ? top_depth : bottom_depth))
+    echo(str("Image depth reduced to ", image_depth_of(face), " mm to keep a floor"));
+}
 
 // A regular polygon cut back to a circle, with a flat edge at the top.
 module polygon_outline(diameter, across_flats, sides) {
@@ -211,11 +286,83 @@ module recess_shape_2d() {
 
 module voids() {
   translate([0, 0, -EPS]) linear_extrude(THICKNESS + 2 * EPS) hole_shapes();
-  if (RECESS_TOP) translate([0, 0, THICKNESS - RECESS_DEPTH]) linear_extrude(RECESS_DEPTH + EPS) recess_shape_2d();
-  if (RECESS_BOTTOM) translate([0, 0, -EPS]) linear_extrude(RECESS_DEPTH + EPS) recess_shape_2d();
+  for (face = [0, 1])
+    if (recessed(face)) from_face(face, 0, recess_depth_of(face), 0, EPS) recess_shape_2d();
+}
+
+// Extrude into a face: from `drop` below its surface to `depth` further in, overshooting `under` inwards and `over` outwards.
+module from_face(face, drop, depth, under, over) {
+  low = face == 0 ? THICKNESS - drop - depth - under : drop - over;
+  translate([0, 0, low]) linear_extrude(depth + under + over) children();
+}
+
+// PNG pixels darker (or, inverted, lighter) than the threshold. The height field's base lies just under its lowest
+// pixel, so the result is empty when the image holds no pixel on the other side of the threshold.
+module png_mask(file, threshold, invert) {
+  level = threshold / 100;
+  projection(cut=true)
+    if (invert) translate([0, 0, -100 * (1 - level)]) surface(file=file, center=true, invert=false);
+    else translate([0, 0, 100 * level - 100 / 255]) surface(file=file, center=true, invert=true);
+}
+
+// A face's artwork as it comes from the file, before it is sized and placed.
+module raw_art(face) {
+  if (artwork(face, top_source, bottom_source) == "svg")
+    import(artwork(face, top_svg, bottom_svg), center=true);
+  else
+    // The slight growth joins pixels that touch only at a corner, which would not extrude into a printable solid.
+    offset(delta=0.01)
+      png_mask(
+        artwork(face, top_png, bottom_png), artwork(face, top_threshold, bottom_threshold),
+        artwork(face, top_invert, bottom_invert)
+      );
+}
+
+// Artwork sized, placed and clipped to the rim, reading correctly when its face is towards the viewer.
+module placed_art(face) {
+  side = artwork(face, top_size, bottom_size) / 100 * 2 * (INRADIUS - image_margin);
+  intersection() {
+    offset(delta=-image_margin) coin_outline();
+    mirror([face, 0, 0])
+      translate([artwork(face, top_x, bottom_x), artwork(face, top_y, bottom_y)])
+        fit_frame(side) {
+          hull() raw_art(face);
+          raw_art(face);
+        }
+  }
+}
+
+// The solid a face's artwork occupies. With `cutter` it is slightly larger, for removing from the body.
+module image_solid(face, cutter) {
+  grow = cutter ? GAP : 0;
+  over = cutter ? EPS : 0;
+  if (THROUGH)
+    translate([0, 0, -over]) linear_extrude(THICKNESS + 2 * over) offset(delta=grow) placed_art(face);
+  else {
+    from_face(face, 0, image_depth_of(face), grow, over)
+      offset(delta=grow) difference() {
+        placed_art(face);
+        if (recessed(face)) recess_shape_2d();
+      }
+    // Artwork over a pocket sits on the pocket's floor.
+    if (recessed(face))
+      from_face(face, recess_depth_of(face), image_depth_of(face), grow, over)
+        offset(delta=grow) intersection() {
+          placed_art(face);
+          recess_shape_2d();
+        }
+  }
 }
 
 color(body_color) difference() {
   linear_extrude(THICKNESS) coin_outline();
   voids();
+  for (face = [0, 1]) if (pictured(face)) image_solid(face, true);
 }
+
+for (face = [0, 1])
+  if (pictured(face) && style_of(face) == "colour")
+    color(colour_of(face)) difference() {
+      image_solid(face, false);
+      voids();
+    }
