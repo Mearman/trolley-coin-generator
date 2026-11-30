@@ -98,3 +98,11 @@ def test_holes_win_over_text(model: Path) -> None:
     mesh = lettered(model, top_text="HHHH", hole_shape="circle", hole_diameter=8)
 
     assert min(math.hypot(x, y) for x, y, _ in points(mesh)) >= 4 - 1e-3
+
+
+@pytest.mark.parametrize("layout", ["arc_top", "arc_bottom"])
+@pytest.mark.parametrize(("word", "size"), [("TROLLEY", 2.5), ("TROLLEY", 3.5), ("MWMW", 3)])
+def test_curved_letters_do_not_run_into_each_other(model: Path, layout: str, word: str, size: float) -> None:
+    mesh = lettered(model, top_text=word, top_text_layout=layout, top_text_size=size)
+
+    assert len(coloured(mesh, INK)) == len(word), "letters that touch merge into one piece"

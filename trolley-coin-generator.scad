@@ -196,7 +196,7 @@ top_text_layout = "line"; // [line:Straight, arc_top:Curved along the top, arc_b
 top_font = "Roboto:style=Bold"; // font
 // Letter height
 top_text_size = 4; // [1.5:0.1:12]
-// Space between letters; curved text is spaced evenly, so adjust this by eye
+// Space between letters; curved text estimates letter widths, so adjust this by eye
 top_text_spacing = 1; // [0.6:0.05:2]
 // Move right as seen from this face
 top_text_x = 0; // [-12:0.1:12]
@@ -224,7 +224,7 @@ bottom_text_layout = "line"; // [line:Straight, arc_top:Curved along the top, ar
 bottom_font = "Roboto:style=Bold"; // font
 // Letter height
 bottom_text_size = 4; // [1.5:0.1:12]
-// Space between letters; curved text is spaced evenly, so adjust this by eye
+// Space between letters; curved text estimates letter widths, so adjust this by eye
 bottom_text_spacing = 1; // [0.6:0.05:2]
 // Move right as seen from this face
 bottom_text_x = 0; // [-12:0.1:12]
@@ -250,8 +250,18 @@ MIN_WALL = 1.2;
 MIN_LAYER = 0.2;
 // The slot number that stands for a face's text, which wins over its artwork.
 TEXT = -1;
-// Curved text: the angle each letter takes is its height times this, measured along the rim.
-ARC_ADVANCE = 0.85;
+// Curved text cannot measure letters, so each takes an estimated width, as a multiple of the letter height.
+function letter_width(c) =
+  len(search(c, "Iijl.,:;'!|")) > 0 ? 0.55
+  : len(search(c, " frt()[]-1")) > 0 ? 0.8
+  : len(search(c, "W@%")) > 0 ? 1.75
+  : len(search(c, "Mmw")) > 0 ? 1.55
+  : len(search(c, "abcdeghknopqsuvxyz")) > 0 ? 1
+  : 1.15;
+// Tightens the estimates so that the default spacing looks like ordinary lettering.
+ARC_FIT = 0.82;
+// The distance along the rim from the start of a line to the start of letter `i`, in letter heights.
+function line_width(line, i) = i <= 0 ? 0 : line_width(line, i - 1) + letter_width(line[i - 1]);
 // Space left between the body and a coloured inlay. Without it the export merges them and the inlay loses its depth.
 GAP = 0.001;
 
@@ -536,13 +546,16 @@ module placed_art(face, slot) {
 module arc_text(line, face, top) {
   size = wording(face, top_text_size, bottom_text_size);
   radius = INRADIUS - image_margin - size / 2;
-  step = size * ARC_ADVANCE * wording(face, top_text_spacing, bottom_text_spacing) / radius * 180 / PI;
+  // Degrees per letter height, measured at the inner edge of the letters, where they sit closest together.
+  step = size * ARC_FIT * wording(face, top_text_spacing, bottom_text_spacing) / (radius - size / 2) * 180 / PI;
   baseline = top ? radius - size / 2 : -(radius + size / 2);
   if (line != "")
-    for (i = [0:len(line) - 1])
-      rotate((top ? -1 : 1) * (i - (len(line) - 1) / 2) * step)
+    for (i = [0:len(line) - 1]) {
+      along = line_width(line, i) + letter_width(line[i]) / 2 - line_width(line, len(line)) / 2;
+      rotate((top ? -1 : 1) * along * step)
         translate([0, baseline])
           text(line[i], size=size, font=wording(face, top_font, bottom_font), halign="center", valign="baseline");
+    }
 }
 
 module straight_text(face) {
