@@ -63,6 +63,14 @@ Edited copies of MakerWorld exports, sliced with the same Bambu Studio version. 
 
 The export sets `slice_closing_radius` to 0.049 mm, and the gaps that merged are narrower than twice that. A different value in a print profile would be expected to move the limit. A gap that survives slicing also keeps a shape shallower than the penetration setting at its modelled depth.
 
+## Keep colour depth on MakerWorld
+
+Exports from Parametric Model Maker with `keep_colour_depth` on, sliced with the same Bambu Studio version, on the 2.8 mm coin.
+
+- One PNG with text over it, 0.6 mm deep: coloured in the top three layers, as modelled.
+- Two brightness bands, 0.6 mm and 1.4 mm deep: the colours sliced to three and seven layers, as modelled, and cross-sections held 0.13 mm between the colours and between colour and coin.
+- A busy image full of fine detail, with the same two depths, also sliced to three and seven layers. Its two colours still met in a few places much narrower than a printed line. The same image scaled down and rendered by the pinned engine showed no such contact; the file the site rendered from was not reproduced.
+
 ## Not yet observed
 
 Splitting the object into parts with the slicer's own command; whether a listing's print profile can carry the penetration settings; the printed effect of a wall gap; shallower depths as separate parts; SVG layers and depth by shade on MakerWorld; the pixel size uploads arrive at; what an upload slot does when left empty; and a printed coin.
