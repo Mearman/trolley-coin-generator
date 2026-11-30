@@ -19,7 +19,7 @@ Cutting the body's pocket 0.001 mm larger than the inlay keeps the inlay as a cl
 
 - Framing by the hull of the dark pixels is much cheaper than framing by the canvas, and sizes artwork by what is drawn instead of by its margins. Bands and separate files share one frame made from all their masks, which keeps them registered.
 - The same image on both faces costs little more than one face, because the engine reuses the mask.
-- A 640 px image of random noise did not finish in minutes. Photographs with fine grain are the risk.
+- One face of 640 px random noise had not finished after more than fifteen times the cost of the calibration render and was stopped. Photographs with fine grain are the risk.
 - A threshold mask is cut from a height field whose base sits just under its lightest pixel, so it comes out empty when no pixel is lighter than about the threshold. Artwork needs a background lighter than its darkest-selecting threshold.
 - Smooth relief taken straight from the height field cannot be cut cleanly, because its base level depends on the image. Relief is built as brightness bands instead, which matches what a printer can resolve in whole layers.
 
