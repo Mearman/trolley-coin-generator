@@ -7,7 +7,7 @@ coin = "gbp_1"; // [us_25c:US quarter, cad_1:Canada 1 dollar, cad_25c:Canada 25 
 // Colour of the coin
 body_color = "#C0C0C0"; // color
 // Rounds the corners of coins that are not circles
-corner_rounding = 0; // [0:0.1:3]
+corner_rounding = 0; // [0:0.1:8]
 
 /* [Custom coin] */
 // Outline of a custom coin
