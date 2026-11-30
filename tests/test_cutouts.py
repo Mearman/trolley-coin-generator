@@ -28,7 +28,7 @@ def test_outline_shaped_hole_leaves_a_ring_of_the_chosen_width(model: Path) -> N
     inner = [(x, y) for x, y, z in mesh.vertices if z == 0 and math.hypot(x, y) < 8]
     # The pound's flats and its trimmed corners both move in by the ring width.
     assert max(y for _, y in inner) == pytest.approx(23.03 / 2 - 5, abs=1e-3)
-    assert max(math.hypot(x, y) for x, y in inner) == pytest.approx(23.43 / 2 - 5, abs=1e-3)
+    assert max(math.hypot(x, y) for x, y in inner) == pytest.approx(23.43 / 2 - 5, abs=5e-3)  # faceted arc
 
 
 def test_oversized_hole_is_reduced_to_keep_a_wall(model: Path) -> None:
