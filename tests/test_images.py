@@ -17,8 +17,8 @@ LOPSIDED = ((20, 20, 39, 79), (40, 60, 79, 79))
 COIN = disc(RADIUS) * THICKNESS
 
 
-def on(model: Path, layout: str = "top", **defines: Value) -> Mesh:
-    return build(model, coin="eur_1", image_layout=layout, **defines)
+def on(model: Path, image_layout: str = "top", /, **defines: Value) -> Mesh:
+    return build(model, coin="eur_1", image_layout=image_layout, **defines)
 
 
 def lean(shells: list[Mesh]) -> float:

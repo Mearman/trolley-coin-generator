@@ -62,9 +62,11 @@ image_margin = 1.5; // [0.6:0.1:5]
 /* [Top image] */
 // Kind of file to use
 top_source = "png"; // [png:PNG, svg:SVG]
-// PNG artwork: dark shapes on an opaque light background
+// How the artwork becomes shapes
+top_mode = "single"; // [single:One colour, bands:PNG brightness bands, relief:PNG depth by shade, layers:SVG layers named colour1 to colour3, files:One file per colour]
+// PNG artwork: dark shapes on an opaque light background (also the first file when using one file per colour)
 top_png = "default.png";
-// SVG artwork made of filled shapes
+// SVG artwork made of filled shapes (also the first file when using one file per colour)
 top_svg = "default.svg";
 // Longest side of the artwork as a percentage of the space inside the rim
 top_size = 70; // [10:1:150]
@@ -76,19 +78,57 @@ top_y = 0; // [-12:0.1:12]
 top_threshold = 50; // [1:1:99]
 // Use the light pixels of a PNG instead of the dark ones
 top_invert = false;
-// Print the shape in a colour or cut it out
+
+/* [Top colours] */
+// Number of colours for brightness bands, layers or separate files
+top_colours = 2; // [1:1:3]
+// Colour 1: print the shape in a filament colour or cut it out
 top_style = "colour"; // [colour:Different colour, cutout:Cutout]
-// How deep the shape goes into the face
+// Colour 1: how deep it goes into the face (the deepest level in relief)
 top_depth = 0.6; // [0.2:0.1:2]
-// Filament colour of the shape
+// Colour 1: filament colour
 top_color = "#000000"; // color
+// Colour 2: print the shape in a filament colour or cut it out
+top_style_2 = "colour"; // [colour:Different colour, cutout:Cutout]
+// Colour 2: how deep it goes into the face (the deepest level in relief)
+top_depth_2 = 0.6; // [0.2:0.1:2]
+// Colour 2: filament colour
+top_color_2 = "#FF0000"; // color
+// Colour 3: print the shape in a filament colour or cut it out
+top_style_3 = "colour"; // [colour:Different colour, cutout:Cutout]
+// Colour 3: how deep it goes into the face (the deepest level in relief)
+top_depth_3 = 0.6; // [0.2:0.1:2]
+// Colour 3: filament colour
+top_color_3 = "#0000FF"; // color
+// Brightness bands: pixels darker than this percentage take colour 1
+top_band_1 = 25; // [1:1:97]
+// Pixels darker than this, and not already taken, take colour 2
+top_band_2 = 50; // [2:1:98]
+// Pixels darker than this, and not already taken, take colour 3
+top_band_3 = 75; // [3:1:99]
+// Depth by shade: number of depth steps, each ideally at least one print layer
+top_levels = 3; // [2:1:6]
+// Second PNG when using one file per colour; make every file the same pixel size
+top_png_2 = "default.png";
+// Third PNG when using one file per colour
+top_png_3 = "default.png";
+// Second SVG when using one file per colour; give every file the same page size
+top_svg_2 = "default.svg";
+// Third SVG when using one file per colour
+top_svg_3 = "default.svg";
+// SVG layers or separate files: the page width of the drawing, in its own units
+top_page_width = 100; // [1:0.1:2000]
+// SVG layers or separate files: the page height of the drawing
+top_page_height = 100; // [1:0.1:2000]
 
 /* [Bottom image] */
 // Kind of file to use
 bottom_source = "same"; // [same:Same artwork as the top, png:PNG, svg:SVG]
-// PNG artwork: dark shapes on an opaque light background
+// How the artwork becomes shapes
+bottom_mode = "single"; // [single:One colour, bands:PNG brightness bands, relief:PNG depth by shade, layers:SVG layers named colour1 to colour3, files:One file per colour]
+// PNG artwork: dark shapes on an opaque light background (also the first file when using one file per colour)
 bottom_png = "default.png";
-// SVG artwork made of filled shapes
+// SVG artwork made of filled shapes (also the first file when using one file per colour)
 bottom_svg = "default.svg";
 // Longest side of the artwork as a percentage of the space inside the rim
 bottom_size = 70; // [10:1:150]
@@ -100,12 +140,48 @@ bottom_y = 0; // [-12:0.1:12]
 bottom_threshold = 50; // [1:1:99]
 // Use the light pixels of a PNG instead of the dark ones
 bottom_invert = false;
-// Print the shape in a colour or cut it out
+
+/* [Bottom colours] */
+// Number of colours for brightness bands, layers or separate files
+bottom_colours = 2; // [1:1:3]
+// Colour 1: print the shape in a filament colour or cut it out
 bottom_style = "colour"; // [colour:Different colour, cutout:Cutout]
-// How deep the shape goes into the face
+// Colour 1: how deep it goes into the face (the deepest level in relief)
 bottom_depth = 0.6; // [0.2:0.1:2]
-// Filament colour of the shape
+// Colour 1: filament colour
 bottom_color = "#000000"; // color
+// Colour 2: print the shape in a filament colour or cut it out
+bottom_style_2 = "colour"; // [colour:Different colour, cutout:Cutout]
+// Colour 2: how deep it goes into the face (the deepest level in relief)
+bottom_depth_2 = 0.6; // [0.2:0.1:2]
+// Colour 2: filament colour
+bottom_color_2 = "#FF0000"; // color
+// Colour 3: print the shape in a filament colour or cut it out
+bottom_style_3 = "colour"; // [colour:Different colour, cutout:Cutout]
+// Colour 3: how deep it goes into the face (the deepest level in relief)
+bottom_depth_3 = 0.6; // [0.2:0.1:2]
+// Colour 3: filament colour
+bottom_color_3 = "#0000FF"; // color
+// Brightness bands: pixels darker than this percentage take colour 1
+bottom_band_1 = 25; // [1:1:97]
+// Pixels darker than this, and not already taken, take colour 2
+bottom_band_2 = 50; // [2:1:98]
+// Pixels darker than this, and not already taken, take colour 3
+bottom_band_3 = 75; // [3:1:99]
+// Depth by shade: number of depth steps, each ideally at least one print layer
+bottom_levels = 3; // [2:1:6]
+// Second PNG when using one file per colour; make every file the same pixel size
+bottom_png_2 = "default.png";
+// Third PNG when using one file per colour
+bottom_png_3 = "default.png";
+// Second SVG when using one file per colour; give every file the same page size
+bottom_svg_2 = "default.svg";
+// Third SVG when using one file per colour
+bottom_svg_3 = "default.svg";
+// SVG layers or separate files: the page width of the drawing, in its own units
+bottom_page_width = 100; // [1:0.1:2000]
+// SVG layers or separate files: the page height of the drawing
+bottom_page_height = 100; // [1:0.1:2000]
 
 /* [Hidden] */
 $fn = 128;
@@ -195,12 +271,48 @@ function takes_depth(face) = recessed(face) || (pictured(face) && !THROUGH);
 BUDGET = (THICKNESS - MIN_FLOOR) / max(1, (takes_depth(0) ? 1 : 0) + (takes_depth(1) ? 1 : 0));
 function recess_depth_of(face) =
   recessed(face) ? min(recess_depth, BUDGET - (pictured(face) && !THROUGH ? MIN_LAYER : 0)) : 0;
-function image_depth_of(face) = min(face == 0 ? top_depth : bottom_depth, BUDGET - recess_depth_of(face));
 
-// The bottom may reuse the top's artwork and placement while keeping its own style, depth and colour.
+// The bottom may reuse the top's artwork and placement while keeping its own styles, depths and colours.
 function artwork(face, top, bottom) = face == 0 || bottom_source == "same" ? top : bottom;
-function style_of(face) = face == 0 ? top_style : bottom_style;
-function colour_of(face) = face == 0 ? top_color : bottom_color;
+function source_of(face) = artwork(face, top_source, bottom_source);
+// Right through the coin there is a single shape.
+function mode_of(face) = THROUGH ? "single" : artwork(face, top_mode, bottom_mode);
+function levels_of(face) = artwork(face, top_levels, bottom_levels);
+
+// A face's artwork is made of numbered slots, one shape each.
+function slots_of(face) =
+  mode_of(face) == "single" ? 1 : mode_of(face) == "relief" ? levels_of(face) : artwork(face, top_colours, bottom_colours);
+// Relief uses the first slot's style and colour at every step.
+function look(face, slot) = mode_of(face) == "relief" ? 0 : slot;
+function style_of(face, slot) =
+  (face == 0 ? [top_style, top_style_2, top_style_3] : [bottom_style, bottom_style_2, bottom_style_3])[look(face, slot)];
+function colour_of(face, slot) =
+  (face == 0 ? [top_color, top_color_2, top_color_3] : [bottom_color, bottom_color_2, bottom_color_3])[look(face, slot)];
+function wanted_depth(face, slot) =
+  (face == 0 ? [top_depth, top_depth_2, top_depth_3] : [bottom_depth, bottom_depth_2, bottom_depth_3])[look(face, slot)]
+  * (mode_of(face) == "relief" ? (slot + 1) / levels_of(face) : 1);
+function image_depth_of(face, slot) = min(wanted_depth(face, slot), BUDGET - recess_depth_of(face));
+
+function bands_of(face) =
+  artwork(face, [top_band_1, top_band_2, top_band_3], [bottom_band_1, bottom_band_2, bottom_band_3]);
+// Relief steps run from the widest, shallowest shape to the narrowest, deepest one.
+function threshold_of(face, slot) =
+  mode_of(face) == "bands" ? bands_of(face)[slot]
+  : mode_of(face) == "relief" ? 100 * (levels_of(face) - slot) / (levels_of(face) + 1)
+  : artwork(face, top_threshold, bottom_threshold);
+
+for (face = [0, 1])
+  if (pictured(face)) {
+    assert(
+      source_of(face) == "png" || (mode_of(face) != "bands" && mode_of(face) != "relief"),
+      "brightness bands and depth by shade need a PNG"
+    );
+    assert(source_of(face) == "svg" || mode_of(face) != "layers", "layers need an SVG");
+    assert(
+      mode_of(face) != "bands" || (bands_of(face)[0] < bands_of(face)[1] && bands_of(face)[1] < bands_of(face)[2]),
+      "band percentages must rise from colour 1 to colour 3"
+    );
+  }
 
 if (hole_shape == "circle" && HOLE_DIAMETER < hole_diameter)
   echo(str("Centre hole diameter reduced to ", HOLE_DIAMETER, " mm to keep a wall"));
@@ -209,8 +321,10 @@ if (hole_shape == "outline" && HOLE_INSET > hole_inset)
 for (face = [0, 1]) {
   if (recessed(face) && recess_depth_of(face) < recess_depth)
     echo(str("Recess depth reduced to ", recess_depth_of(face), " mm to keep a floor"));
-  if (pictured(face) && !THROUGH && image_depth_of(face) < (face == 0 ? top_depth : bottom_depth))
-    echo(str("Image depth reduced to ", image_depth_of(face), " mm to keep a floor"));
+  if (pictured(face) && !THROUGH)
+    for (slot = [0:slots_of(face) - 1])
+      if (image_depth_of(face, slot) < wanted_depth(face, slot))
+        echo(str("Image depth reduced to ", image_depth_of(face, slot), " mm to keep a floor"));
 }
 
 // A regular polygon cut back to a circle, with a flat edge at the top.
@@ -305,50 +419,70 @@ module png_mask(file, threshold, invert) {
     else translate([0, 0, 100 * level - 100 / 255]) surface(file=file, center=true, invert=true);
 }
 
-// A face's artwork as it comes from the file, before it is sized and placed.
-module raw_art(face) {
-  if (artwork(face, top_source, bottom_source) == "svg")
-    import(artwork(face, top_svg, bottom_svg), center=true);
-  else
+// One slot's shape as it comes from the file, before it is sized and placed.
+module raw_art(face, slot) {
+  file = mode_of(face) == "files" ? slot : 0;
+  if (source_of(face) == "png")
     // The slight growth joins pixels that touch only at a corner, which would not extrude into a printable solid.
     offset(delta=0.01)
       png_mask(
-        artwork(face, top_png, bottom_png), artwork(face, top_threshold, bottom_threshold),
-        artwork(face, top_invert, bottom_invert)
+        artwork(face, [top_png, top_png_2, top_png_3], [bottom_png, bottom_png_2, bottom_png_3])[file],
+        threshold_of(face, slot), artwork(face, top_invert, bottom_invert)
       );
+  else {
+    svg = artwork(face, [top_svg, top_svg_2, top_svg_3], [bottom_svg, bottom_svg_2, bottom_svg_3])[file];
+    if (mode_of(face) == "single") import(svg, center=true);
+    else
+      // Shapes that must stay registered keep their place on the page, which is centred using the size entered.
+      translate(-artwork(face, [top_page_width, top_page_height], [bottom_page_width, bottom_page_height]) / 2) {
+        if (mode_of(face) == "layers") import(svg, layer=str("colour", slot + 1), center=false);
+        else import(svg, center=false);
+      }
+  }
 }
 
-// Artwork sized, placed and clipped to the rim, reading correctly when its face is towards the viewer.
-module placed_art(face) {
+// A slot sized, placed and clipped to the rim, reading correctly when its face is towards the viewer. All of a face's
+// slots share one scale, taken from everything they draw together.
+module placed_art(face, slot) {
   side = artwork(face, top_size, bottom_size) / 100 * 2 * (INRADIUS - image_margin);
   intersection() {
     offset(delta=-image_margin) coin_outline();
     mirror([face, 0, 0])
       translate([artwork(face, top_x, bottom_x), artwork(face, top_y, bottom_y)])
         fit_frame(side) {
-          hull() raw_art(face);
-          raw_art(face);
+          hull() for (each_slot = [0:slots_of(face) - 1]) raw_art(face, each_slot);
+          raw_art(face, slot);
         }
   }
 }
 
-// The solid a face's artwork occupies. With `cutter` it is slightly larger, for removing from the body.
-module image_solid(face, cutter) {
+// A slot's own area. Where colours overlap the lower number wins, with a gap so their inlays stay separate. Relief
+// steps are nested on purpose and share one colour.
+module slot_area(face, slot) {
+  difference() {
+    placed_art(face, slot);
+    if (mode_of(face) != "relief")
+      for (earlier = [0:1:slot - 1]) offset(delta=GAP) placed_art(face, earlier);
+  }
+}
+
+// The solid a slot occupies. With `cutter` it is slightly larger, for removing from the body.
+module image_solid(face, slot, cutter) {
   grow = cutter ? GAP : 0;
   over = cutter ? EPS : 0;
   if (THROUGH)
-    translate([0, 0, -over]) linear_extrude(THICKNESS + 2 * over) offset(delta=grow) placed_art(face);
+    translate([0, 0, -over]) linear_extrude(THICKNESS + 2 * over) offset(delta=grow) slot_area(face, slot);
   else {
-    from_face(face, 0, image_depth_of(face), grow, over)
+    from_face(face, 0, image_depth_of(face, slot), grow, over)
       offset(delta=grow) difference() {
-        placed_art(face);
+        slot_area(face, slot);
         if (recessed(face)) recess_shape_2d();
       }
     // Artwork over a pocket sits on the pocket's floor.
     if (recessed(face))
-      from_face(face, recess_depth_of(face), image_depth_of(face), grow, over)
+      from_face(face, recess_depth_of(face), image_depth_of(face, slot), grow, over)
         offset(delta=grow) intersection() {
-          placed_art(face);
+          slot_area(face, slot);
           recess_shape_2d();
         }
   }
@@ -357,12 +491,16 @@ module image_solid(face, cutter) {
 color(body_color) difference() {
   linear_extrude(THICKNESS) coin_outline();
   voids();
-  for (face = [0, 1]) if (pictured(face)) image_solid(face, true);
+  for (face = [0, 1])
+    if (pictured(face))
+      for (slot = [0:slots_of(face) - 1]) image_solid(face, slot, true);
 }
 
 for (face = [0, 1])
-  if (pictured(face) && style_of(face) == "colour")
-    color(colour_of(face)) difference() {
-      image_solid(face, false);
-      voids();
-    }
+  if (pictured(face))
+    for (slot = [0:slots_of(face) - 1])
+      if (style_of(face, slot) == "colour")
+        color(colour_of(face, slot)) difference() {
+          image_solid(face, slot, false);
+          voids();
+        }
