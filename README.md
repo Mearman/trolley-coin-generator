@@ -80,9 +80,15 @@ The page size is the drawing's own width and height. A wrong one shrinks or shif
 
 `top_text` and `top_text_2` hold the lines; `top_text_layout` is `"line"`, `"arc_top"` or `"arc_bottom"`.
 
+### Colour depth
+
+Turn on `keep_colour_depth` (**Keep colour depth** under **Images**, off unless changed) to print coloured artwork and text at their set depth. It leaves a narrow groove around every such shape, and trims the coin colour between neighbouring shapes to make room. Shapes keep their drawn size.
+
+It has no effect on colour that goes right through, which would come loose: that prints in the outer layers of each face with the coin colour between. To colour the whole thickness, split the object into parts in your slicer and give each part its filament.
+
 ## Limits
 
-- **In Bambu Studio, MakerWorld's 3MF does not keep the depth of coloured shapes.** The colour is painted onto the surface and the slicer decides how many layers it goes down (5 from the top and 3 from the bottom with the exported settings). The depth settings therefore do not change how deep a colour prints, and colour set to go right through leaves the body colour in the middle. Cutouts are shapes in the model itself.
+- **In Bambu Studio, MakerWorld's 3MF does not keep the depth of coloured shapes unless you ask it to.** The colour is painted onto the surface and the slicer decides how many layers it goes down (5 from the top and 3 from the bottom with the exported settings). Both faces still show the colour. [`keep_colour_depth`](#colour-depth) changes this for shapes with a floor. Cutouts are shapes in the model itself.
 - Some behaviour on MakerWorld is still unobserved: see the [publishing checklist](docs/makerworld.md).
 - Large or grainy images, and several brightness bands, take much longer to render and may exceed MakerWorld's time limit.
 - Cutting artwork or text right through drops enclosed islands, such as the middle of an `O`.
