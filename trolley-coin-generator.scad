@@ -617,6 +617,7 @@ module text_area(face) {
   }
 }
 
+// Offsets that make this space are chamfered: mitred ones leave places on finely detailed outlines where it closes.
 // The space a shape needs around it. Only a coloured shape with a floor can keep its depth: one that goes right through would be left unattached.
 function space_around(face, slot) =
   keep_colour_depth && style_of(face, slot) == "colour" && !(slot == TEXT ? THROUGH_TEXT : THROUGH) ? DEPTH_SPACE : GAP;
@@ -630,10 +631,10 @@ module slot_area(face, slot) {
     difference() {
       placed_art(face, slot);
       if (mode_of(face) != "relief")
-        for (earlier = [0:1:slot - 1]) offset(delta=space_between(face, slot, face, earlier)) placed_art(face, earlier);
+        for (earlier = [0:1:slot - 1]) offset(delta=space_between(face, slot, face, earlier), chamfer=true) placed_art(face, earlier);
       // Text lies on top of artwork.
-      if (texted(face)) offset(delta=space_between(face, slot, face, TEXT)) text_area(face);
-      if (THROUGH_TEXT && face == 1) offset(delta=space_between(face, slot, 0, TEXT)) text_area(0);
+      if (texted(face)) offset(delta=space_between(face, slot, face, TEXT), chamfer=true) text_area(face);
+      if (THROUGH_TEXT && face == 1) offset(delta=space_between(face, slot, 0, TEXT), chamfer=true) text_area(0);
     }
 }
 
@@ -645,7 +646,7 @@ module image_solid(face, slot, cutter) {
   over = cutter ? EPS : 0;
   if (slot == TEXT ? THROUGH_TEXT : THROUGH)
     difference() {
-      translate([0, 0, -over]) linear_extrude(THICKNESS + 2 * over) offset(delta=side) slot_area(face, slot);
+      translate([0, 0, -over]) linear_extrude(THICKNESS + 2 * over) offset(delta=side, chamfer=true) slot_area(face, slot);
       // Text on either face lies on top of artwork that goes right through.
       if (slot != TEXT)
         for (other = [0, 1])
@@ -653,14 +654,14 @@ module image_solid(face, slot, cutter) {
     }
   else {
     from_face(face, 0, image_depth_of(face, slot), under, over)
-      offset(delta=side) difference() {
+      offset(delta=side, chamfer=true) difference() {
         slot_area(face, slot);
         if (recessed(face)) recess_shape_2d();
       }
     // Artwork and text over a pocket sit on the pocket's floor.
     if (recessed(face))
       from_face(face, recess_depth_of(face), image_depth_of(face, slot), under, over)
-        offset(delta=side) intersection() {
+        offset(delta=side, chamfer=true) intersection() {
           slot_area(face, slot);
           recess_shape_2d();
         }

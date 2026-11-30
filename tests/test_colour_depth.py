@@ -6,9 +6,11 @@ from pathlib import Path
 import pytest
 from artwork import BODY, INK, coloured, png, volume_of
 from openscad import Mesh, Value
+from PIL import Image
 from test_colours import RED, shades
 from test_cutouts import THICKNESS
 from test_images import SQUARE, on
+from test_outlines import build
 
 # Bambu Studio joins outlines closer than twice the `slice_closing_radius` its print profile sets.
 JOINED_BELOW = 2 * 0.049
@@ -196,3 +198,29 @@ def test_cutouts_are_not_widened(model: Path) -> None:
     kept = on(model, top_style="cutout", keep_colour_depth=True)
 
     assert kept.volume() == pytest.approx(tight.volume(), rel=1e-6)
+
+
+# Greys from a fine-detail upload: neighbouring pixels cross both band limits, giving very short, sharp edges.
+FINE_DETAIL = (
+    (83, 38, 75, 73, 90, 59, 102, 82, 68),
+    (50, 64, 75, 73, 36, 37, 115, 60, 66),
+    (37, 46, 44, 43, 36, 36, 54, 46, 43),
+)
+
+
+def test_fine_detail_keeps_neighbouring_colours_apart(model: Path) -> None:
+    page = Image.new("L", (640, 369), 255)
+    for corner in ((0, 0), (637, 0), (0, 366), (637, 366)):
+        page.paste(0, (*corner, corner[0] + 3, corner[1] + 3))
+    for row, greys in enumerate(FINE_DETAIL):
+        for column, grey in enumerate(greys):
+            page.putpixel((41 + column, 241 + row), grey)
+    # A plain patch of the second band, so that both colours exist whatever happens to the slivers.
+    page.paste(90, (300, 150, 340, 190))
+    page.save(model.with_name("default.png"))
+
+    mesh = build(
+        model, coin="gbp_1", image_layout="top", keep_colour_depth=True, top_mode="bands", top_depth_2=1.4
+    )
+
+    assert space(mesh, INK, RED, 2.5) >= KEPT - 0.003
