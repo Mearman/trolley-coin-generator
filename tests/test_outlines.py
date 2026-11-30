@@ -91,12 +91,26 @@ def test_malaysian_fifty_sen_has_nine_notches(model: Path) -> None:
     assert size(mesh)[2] == pytest.approx(1.92, abs=1e-3)
 
 
-def test_corner_rounding_softens_corners_and_keeps_the_flats(model: Path) -> None:
+def test_corner_rounding_takes_the_corners_off_a_square(model: Path) -> None:
+    square: dict[str, Value] = {
+        "coin": "custom", "custom_shape": "polygon", "custom_sides": 4,
+        "custom_diameter": 35, "custom_across_flats": 20, "custom_thickness": 2,
+    }  # fmt: skip
+
+    sharp = build(model, **square)
+    rounded = build(model, corner_rounding=3, **square)
+
+    # Each right-angled corner loses the area between a square of side r and its quarter circle.
+    assert sharp.volume() - rounded.volume() == pytest.approx((4 - math.pi) * 3**2 * 2, rel=0.01)
+    assert size(rounded) == pytest.approx(size(sharp), abs=1e-3)
+
+
+def test_corner_rounding_keeps_the_flats_of_the_pound(model: Path) -> None:
     sharp = build(model, coin="gbp_1")
-    rounded = build(model, coin="gbp_1", corner_rounding=2)
+    rounded = build(model, coin="gbp_1", corner_rounding=3)
 
     assert min(widths(rounded)) == pytest.approx(23.03, abs=0.01)
-    assert rounded.volume() < sharp.volume() - 0.5
+    assert rounded.volume() < sharp.volume()
 
 
 def test_custom_polygon_uses_its_own_figures(model: Path) -> None:
