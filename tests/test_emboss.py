@@ -7,7 +7,7 @@ from artwork import BODY, INK, coloured, png, volume_of
 from openscad_testkit import Mesh, Value
 from test_colour_depth import space
 from test_colours import BLUE, RED
-from test_cut_walls import BANDS, chevron, loops, narrowest
+from test_cut_walls import BANDS, chevron, narrowest, outlines
 from test_cutouts import THICKNESS, disc
 from test_images import COIN, SIDE, SQUARE, on
 
@@ -85,7 +85,7 @@ def test_sunk_colours_keep_a_border_between_their_pockets(model: Path) -> None:
 
     mesh = on(model, **BANDS, **SUNK)
 
-    holes = loops(mesh, BELOW)[1:]
+    holes = outlines(mesh, BELOW)[1:]
     assert len(holes) == 3
     assert narrowest(holes) == pytest.approx(0.8, abs=0.04)
 

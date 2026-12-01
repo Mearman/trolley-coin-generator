@@ -258,7 +258,7 @@ wheels = [
 [[package]]
 name = "openscad-testkit"
 version = "0.1.0"
-source = { git = "https://github.com/Mearman/openscad-testkit#9f85b0bd84b439de1178d2f3352dee8e0e57ff15" }
+source = { git = "https://github.com/Mearman/openscad-testkit#ecdc3c739d142cfe84112f382d7feb3b4db8e406" }
 
 [[package]]
 name = "packaging"

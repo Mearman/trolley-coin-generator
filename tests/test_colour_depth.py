@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from artwork import BODY, INK, coloured, png, volume_of
-from openscad_testkit import Mesh, Value
+from openscad_testkit import Mesh, Segment, Value, narrowest_distance, section
 from PIL import Image
 from test_colours import RED, shades
 from test_cutouts import THICKNESS
@@ -16,71 +16,16 @@ from test_outlines import build
 JOINED_BELOW = 2 * 0.049
 # The space the model promises around a shape whose depth is to be kept.
 KEPT = 0.13
-Point = tuple[float, float]
-Segment = tuple[Point, Point]
 
 
-def section(mesh: Mesh, colour: str, z: float) -> list[Segment]:
+def section_of(mesh: Mesh, colour: str, z: float) -> list[Segment]:
     """The outline of every shell of one colour where it crosses the height `z`."""
-    segments: list[Segment] = []
-    for shell in coloured(mesh, colour):
-        for triangle in shell.triangles:
-            corners = [shell.vertices[i] for i in triangle]
-            crossings: list[Point] = []
-            for (x1, y1, z1), (x2, y2, z2) in zip(corners, corners[1:] + corners[:1], strict=True):
-                if (z1 - z) * (z2 - z) < 0:
-                    along = (z - z1) / (z2 - z1)
-                    crossings.append((x1 + along * (x2 - x1), y1 + along * (y2 - y1)))
-            if len(crossings) == 2:
-                segments.append((crossings[0], crossings[1]))
-    return segments
-
-
-def to_segment(point: Point, segment: Segment) -> float:
-    (px, py), ((ax, ay), (bx, by)) = point, segment
-    dx, dy = bx - ax, by - ay
-    squared = dx * dx + dy * dy
-    along = 0.0 if squared == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / squared))
-    return float(((px - ax - along * dx) ** 2 + (py - ay - along * dy) ** 2) ** 0.5)
-
-
-# Side of the squares outline segments are filed under, wider than any space the model leaves between colours.
-CELL = 2.0
-
-
-def narrowest_between(first: list[Segment], second: list[Segment]) -> float:
-    """The narrowest distance between two sets of outline segments that do not cross, so that ends suffice."""
-    best = float("inf")
-    for ends, others in ((first, second), (second, first)):
-        cells: dict[tuple[int, int], list[Segment]] = {}
-        for segment in others:
-            (ax, ay), (bx, by) = segment
-            for column in range(int(min(ax, bx) // CELL), int(max(ax, bx) // CELL) + 1):
-                for row in range(int(min(ay, by) // CELL), int(max(ay, by) // CELL) + 1):
-                    cells.setdefault((column, row), []).append(segment)
-        for segment in ends:
-            for end in segment:
-                column, row = int(end[0] // CELL), int(end[1] // CELL)
-                for near in ((column + i, row + j) for i in (-1, 0, 1) for j in (-1, 0, 1)):
-                    for other in cells.get(near, []):
-                        best = min(best, to_segment(end, other))
-    # Anything closer than a cell is in a neighbouring one; farther apart, every pair has to be compared.
-    if best <= CELL:
-        return best
-    return min(
-        to_segment(end, other)
-        for ends, others in ((first, second), (second, first))
-        for segment in ends
-        for end in segment
-        for other in others
-    )
+    return [segment for shell in coloured(mesh, colour) for segment in section(shell, z)]
 
 
 def space(mesh: Mesh, first: str, second: str, z: float) -> float:
     """The narrowest distance between two colours at one height."""
-    a, b = section(mesh, first, z), section(mesh, second, z)
-    assert a and b, f"nothing of {first} or {second} at height {z}"
-    return narrowest_between(a, b)
+    return narrowest_distance(section_of(mesh, first, z), section_of(mesh, second, z))
 
 
 Scene = Callable[[Path], tuple[str, dict[str, Value], list[tuple[str, str]], float]]
