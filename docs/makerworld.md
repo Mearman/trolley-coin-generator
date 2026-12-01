@@ -33,10 +33,10 @@ Make a trolley (cart) token that fits your coin slot. Pick a real coin or enter 
 
 1. Choose your coin under **Coin**.
 2. Optionally add holes under **Centre hole**, **Centre recess** and **Keyring hole**.
-3. For artwork, choose the faces under **Images**, then under **Top image** choose PNG or SVG as the kind of file and upload it. For several colours also choose how the artwork becomes shapes, and for SVG layers or separate SVG files enter the drawing's page width and height under **Top colours**.
+3. For artwork, choose the faces under **Images**, then under **Top image** choose PNG or SVG as the kind of file and upload it. For several colours also choose how the artwork becomes shapes; separate SVG files need the same page size.
 4. For text, type it under **Top text** or **Bottom text**.
 5. Generate, download and print.
 
-Artwork tips: use dark shapes on a white background; flatten any transparency onto white first; keep images small and simple, since detailed photographs may time out; an SVG becomes one colour unless its layers are named `colour1` to `colour3`.
+Artwork tips: the drawing is centred and sized for you, so margins do not matter but stray marks do; use dark shapes on a white background; flatten any transparency onto white first; keep images small and simple, since detailed photographs may time out; an SVG becomes one colour unless its layers are named `colour1` to `colour3`.
 
 Print tips: print flat with 0.2 mm layers or finer; depth shows only in whole layers; the slicer chooses how deep colour goes unless **Keep colour depth** is on, which leaves a thin groove around each coloured shape and does not apply to colour right through; print one coin and try it in your trolley before printing a batch.

@@ -61,6 +61,7 @@ For an SVG saved as `default.svg`, add `-D 'top_source="svg"'`. Check the output
 
 - PNG: dark shapes on a white background. Transparency is ignored, so flatten onto white first. An image needs both darker and lighter pixels than the threshold, or nothing is selected.
 - SVG: filled shapes (convert strokes to paths). Fill colours are not read.
+- Artwork is centred and sized by what is drawn, so margins in the file make no difference. A stray mark counts as part of the drawing.
 
 ### Several colours or depths
 
@@ -70,11 +71,9 @@ Set `top_mode`, then give each colour its own `top_style`, `top_depth` and `top_
 |---|---|---|
 | `"bands"` | PNG | `top_band_1` to `top_band_3`: rising darkness limits |
 | `"relief"` | PNG | `top_levels` and `top_depth`; darker is deeper |
-| `"layers"` | SVG with layers named `colour1` to `colour3` | `top_page_width` and `top_page_height` |
+| `"layers"` | SVG with layers named `colour1` to `colour3` | |
 | `"files"` with PNG | `top_png`, `top_png_2`, `top_png_3`, all the same pixel size | |
-| `"files"` with SVG | `top_svg`, `top_svg_2`, `top_svg_3` | `top_page_width` and `top_page_height`, the same for every file |
-
-The page size is the drawing's own width and height. A wrong one shrinks or shifts the artwork without a warning.
+| `"files"` with SVG | `top_svg`, `top_svg_2`, `top_svg_3`, all with the same page size | |
 
 ### Text
 
