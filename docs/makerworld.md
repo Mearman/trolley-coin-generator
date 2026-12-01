@@ -12,17 +12,18 @@ Behaviour that the local tests cannot show. Details of what has been seen are in
 
 - [x] The customiser opens, shows each tab, and has colour and font fields and upload buttons.
 - [x] A coin with no artwork generates (the 12-sided pound).
-- [ ] The 20p generates.
+- [x] The 20p generates.
 - [x] A PNG uploads and generates on one face, then on both.
 - [x] Brightness bands generate.
-- [ ] Depth by shade generates.
+- [x] Depth by shade generates.
 - [x] A downloaded 3MF slices in Bambu Studio with each coloured shape in its filament.
-- [ ] With **Keep colour depth** on, coloured shapes keep their depth when sliced. With it off they do not: the slicer's paint depth settings decide it.
+- [x] With **Keep colour depth** on, coloured shapes keep their depth when sliced. With it off they do not: the slicer's paint depth settings decide it.
 - [ ] Artwork that goes right through is coloured all the way. **It is not: only the layers near each face are.**
 - [x] An SVG uploads.
-- [ ] An SVG with layers named `colour1` and `colour2` gives two registered colours.
+- [x] An SVG with layers named `colour1` and `colour2` gives two registered colours.
 - [x] Two upload slots on one face take two different files.
-- [ ] What an upload slot does when nothing has been uploaded to it.
+- [x] What an upload slot does when nothing has been uploaded to it. **It supplies MakerWorld's sample logo, which then appears on the coin.**
+- [x] Artwork drawn off the middle of its image or page comes out centred on the face.
 - [ ] Whether uploaded PNGs arrive at a different pixel size. **A wide one is held as a 640 pixel wide copy.**
 
 ## Listing text

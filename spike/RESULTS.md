@@ -73,6 +73,16 @@ Exports from Parametric Model Maker with `keep_colour_depth` on, sliced with the
 - The same upload on both faces with chamfered spacing offsets: no piece mixed colours, cross-sections of both faces held 0.13 mm, and each colour sliced to its modelled depth, the 1.4 mm top band having been reduced to 1.2 mm to keep a floor.
 - An upload slot given a PNG 3420 pixels wide held a copy 640 pixels wide.
 
+## Centring on MakerWorld
+
+Exports from Parametric Model Maker, measured from the painted triangles of each 3MF.
+
+- A PNG drawn in one corner of its image, two named SVG layers drawn off the middle of their page, and two off-centre PNGs in two upload slots each came out centred on the face at the chosen size, with the layers and the files registered.
+- A dense image on both faces in two brightness bands with `keep_colour_depth` on was centred on both, and generated about as quickly as with the model that did not centre.
+- Depth by shade gave one coloured shape stepped in whole 0.2 mm layers down to the set depth.
+- The 20p generated at its width.
+- An upload slot left empty supplied MakerWorld's sample logo.
+
 ## Not yet observed
 
-Splitting the object into parts with the slicer's own command; whether a listing's print profile can carry the penetration settings; the printed effect of a wall gap; shallower depths as separate parts; SVG layers and depth by shade on MakerWorld; what an upload slot does when left empty; and a printed coin.
+Splitting the object into parts with the slicer's own command; whether a listing's print profile can carry the penetration settings; the printed effect of a wall gap; shallower depths as separate parts; and a printed coin.
