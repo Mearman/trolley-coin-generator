@@ -83,6 +83,10 @@ Exports from Parametric Model Maker, measured from the painted triangles of each
 - The 20p generated at its width.
 - An upload slot left empty supplied MakerWorld's sample logo.
 
+## Cut-through colours on MakerWorld
+
+A PNG logo of three flat colours, uploaded to Parametric Model Maker on the 12-sided pound with `image_layout` right through, brightness bands limited at 22, 55 and 90 percent and every colour cut out, exported as one watertight piece with three separate holes, the walls between them at the set `colour_border`.
+
 ## Not yet observed
 
 Splitting the object into parts with the slicer's own command; whether a listing's print profile can carry the penetration settings; the printed effect of a wall gap; shallower depths as separate parts; and a printed coin.
