@@ -18,7 +18,7 @@ Behaviour that the local tests cannot show. Details of what has been seen are in
 - [x] Depth by shade generates.
 - [x] A downloaded 3MF slices in Bambu Studio with each coloured shape in its filament.
 - [x] With **Keep colour depth** on, coloured shapes keep their depth when sliced. With it off they do not: the slicer's paint depth settings decide it.
-- [ ] Several colours cut right through come out as separate holes.
+- [x] Several colours cut right through come out as separate holes.
 - [ ] Raised and outlined artwork generates, and slices with each piece attached to the coin.
 - [ ] Artwork that goes right through is coloured all the way. **It is not: only the layers near each face are.**
 - [x] An SVG uploads.
