@@ -44,8 +44,9 @@ Put PNG or SVG files beside the model. Settings are the same in the Customizer a
 | `image_layout` | Which faces carry artwork: `"off"` (the default), `"top"`, `"bottom"`, `"both"` or `"through"` |
 | `top_source` | `"png"` (the default) or `"svg"`; it must be set to `"svg"` for an SVG |
 | `top_png`, `top_svg` | File names, `default.png` and `default.svg` unless changed |
-| `top_style` | `"colour"` (the default), `"cutout"` or `"raised"` |
-| `top_depth`, `top_color` | Depth (or height, when raised) in millimetres, and filament colour |
+| `top_style` | `"colour"` (the default) or `"cutout"` |
+| `top_depth` | Millimetres: negative (-0.6 unless changed) goes into the face, positive rises above it |
+| `top_color` | Filament colour |
 | `top_outline` | Draw a line of `outline_width` round each colour instead of filling it |
 | `top_size`, `top_x`, `top_y` | Size and position |
 | `top_threshold`, `top_invert` | PNG only: how dark a pixel must be to count, or use the light pixels instead |
@@ -71,7 +72,7 @@ Set `top_mode`, then give each colour its own `top_style`, `top_depth` and `top_
 | `top_mode` | Needs | Also set |
 |---|---|---|
 | `"bands"` | PNG | `top_band_1` to `top_band_3`: rising darkness limits |
-| `"relief"` | PNG | `top_levels` and `top_depth`; darker is deeper |
+| `"relief"` | PNG | `top_levels` and `top_depth`; darker is deeper, or higher when the depth is positive |
 | `"layers"` | SVG with layers named `colour1` to `colour3` | |
 | `"files"` with PNG | `top_png`, `top_png_2`, `top_png_3`, all the same pixel size | |
 | `"files"` with SVG | `top_svg`, `top_svg_2`, `top_svg_3`, all with the same page size | |
@@ -84,7 +85,7 @@ A colour completely surrounded by another comes loose, as does any part of the c
 
 ### Raised artwork and outlines
 
-Each colour can be a flush inlay (`"colour"`), a pocket (`"cutout"`) or raised above the face (`"raised"`), on one face or both, and `top_outline` turns each colour's area into a line round it.
+The sign of each depth chooses the direction: negative goes into the face, as a flush inlay (`"colour"`) or a pocket (`"cutout"`), and positive raises the colour above the face. Text follows the same rule. This works on one face or both, and `top_outline` turns each colour's area into a line round it.
 
 - Two neighbouring colours that are both raised, or both cut out, keep `colour_border` of the coin between them so that each reads as its own piece. Set it to `0` to let them meet.
 - Outlines share the line along a boundary. They can be inlaid, sunk as grooves or raised, but not cut right through, which would free the colours.

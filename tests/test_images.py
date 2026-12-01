@@ -34,7 +34,7 @@ def heights(shells: list[Mesh]) -> list[float]:
 def test_png_colour_inlay_has_its_own_closed_shell_to_the_chosen_depth(model: Path) -> None:
     png(model, SQUARE)
 
-    mesh = on(model, top_depth=0.6)
+    mesh = on(model, top_depth=-0.6)
 
     (inlay,) = coloured(mesh, INK)
     assert inlay.is_watertight()
@@ -46,7 +46,7 @@ def test_png_colour_inlay_has_its_own_closed_shell_to_the_chosen_depth(model: Pa
 def test_png_cutout_removes_the_shape_and_adds_no_colour(model: Path) -> None:
     png(model, SQUARE)
 
-    mesh = on(model, top_style="cutout", top_depth=0.6)
+    mesh = on(model, top_style="cutout", top_depth=-0.6)
 
     assert not coloured(mesh, INK)
     assert mesh.volume() == pytest.approx(COIN - SIDE**2 * 0.6, rel=2e-3)
@@ -105,7 +105,7 @@ def test_bottom_artwork_is_mirrored_so_it_reads_from_below(model: Path) -> None:
 def test_both_faces_can_share_artwork_with_their_own_colour_and_depth(model: Path) -> None:
     png(model, SQUARE)
 
-    mesh = on(model, "both", bottom_color="#FF0000", bottom_depth=0.4)
+    mesh = on(model, "both", bottom_color="#FF0000", bottom_depth=-0.4)
 
     assert volume_of(mesh, INK) == pytest.approx(SIDE**2 * 0.6, rel=0.01)
     assert volume_of(mesh, "#FF0000") == pytest.approx(SIDE**2 * 0.4, rel=0.01)
@@ -149,7 +149,7 @@ def test_holes_win_over_artwork(model: Path) -> None:
 def test_artwork_over_a_pocket_sits_on_its_floor(model: Path) -> None:
     png(model, SQUARE)
 
-    mesh = on(model, recess_faces="top", recess_diameter=8, recess_depth=0.5, top_depth=0.4)
+    mesh = on(model, recess_faces="top", recess_diameter=8, recess_depth=0.5, top_depth=-0.4)
 
     inlays = coloured(mesh, INK)
     assert sum(s.volume() for s in inlays) == pytest.approx(SIDE**2 * 0.4, rel=0.01)
@@ -159,7 +159,9 @@ def test_artwork_over_a_pocket_sits_on_its_floor(model: Path) -> None:
 def test_deep_artwork_on_both_faces_of_a_thin_coin_keeps_a_floor(model: Path) -> None:
     png(model, SQUARE)
 
-    mesh = build(model, coin="custom", custom_thickness=1.0, image_layout="both", top_depth=2, bottom_depth=2)
+    mesh = build(
+        model, coin="custom", custom_thickness=1.0, image_layout="both", top_depth=-2, bottom_depth=-2
+    )
 
     assert heights(coloured(mesh, INK)) == [0, 0.3, 0.7, 1.0]
 

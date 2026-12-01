@@ -14,7 +14,7 @@ from test_images import COIN, SIDE, SQUARE, on
 HEIGHT = 0.6
 ABOVE = THICKNESS + HEIGHT / 2
 BELOW = THICKNESS - HEIGHT / 2
-RAISED: dict[str, Value] = {"top_style": "raised", "top_style_2": "raised", "top_style_3": "raised"}
+RAISED: dict[str, Value] = {"top_depth": HEIGHT, "top_depth_2": HEIGHT, "top_depth_3": HEIGHT}
 SUNK: dict[str, Value] = {"top_style": "cutout", "top_style_2": "cutout", "top_style_3": "cutout"}
 LINE = 0.8
 # One pixel of the chevron on the coin: a soft edge between two colours leaves a fringe of a third this wide.
@@ -39,7 +39,7 @@ def heights_of(mesh: Mesh, colour: str) -> tuple[float, float]:
 def test_raised_artwork_stands_on_its_face(model: Path, layout: str, expected: tuple[float, float]) -> None:
     png(model, SQUARE)
 
-    mesh = on(model, layout, top_style="raised", bottom_style="raised")
+    mesh = on(model, layout, top_depth=HEIGHT, bottom_depth=HEIGHT)
 
     assert heights_of(mesh, INK) == pytest.approx(expected, abs=0.002)
     assert volume_of(mesh, INK) == pytest.approx(SIDE**2 * HEIGHT, rel=0.01)
@@ -49,7 +49,7 @@ def test_raised_artwork_stands_on_its_face(model: Path, layout: str, expected: t
 def test_raised_artwork_on_both_faces(model: Path) -> None:
     png(model, SQUARE)
 
-    mesh = on(model, "both", top_style="raised", bottom_style="raised", bottom_depth=0.4)
+    mesh = on(model, "both", top_depth=HEIGHT, bottom_depth=0.4)
 
     assert heights_of(mesh, INK) == pytest.approx((-0.4, THICKNESS + HEIGHT), abs=0.002)
 
@@ -57,7 +57,7 @@ def test_raised_artwork_on_both_faces(model: Path) -> None:
 def test_raised_height_is_not_limited_by_the_thickness(model: Path) -> None:
     png(model, SQUARE)
 
-    mesh = on(model, "both", top_style="raised", bottom_style="raised", top_depth=2, bottom_depth=2)
+    mesh = on(model, "both", top_depth=2, bottom_depth=2)
 
     assert heights_of(mesh, INK) == pytest.approx((-2, THICKNESS + 2), abs=0.002)
 
@@ -93,7 +93,7 @@ def test_sunk_colours_keep_a_border_between_their_pockets(model: Path) -> None:
 def test_raised_outline_is_a_line_round_the_shape(model: Path) -> None:
     png(model, SQUARE)
 
-    mesh = on(model, top_style="raised", top_outline=True, top_size=60)
+    mesh = on(model, top_depth=HEIGHT, top_outline=True, top_size=60)
 
     expected = ring(SMALL + LINE, SMALL - LINE) * HEIGHT
     assert volume_of(mesh, INK) == pytest.approx(expected, rel=0.03)
@@ -132,7 +132,7 @@ def test_each_face_chooses_outlines_for_itself(model: Path) -> None:
 
     sizes: dict[str, Value] = {"top_size": 60, "bottom_size": 60}
 
-    mesh = on(model, "both", top_style="raised", bottom_style="raised", bottom_outline=True, **sizes)
+    mesh = on(model, "both", top_depth=HEIGHT, bottom_depth=HEIGHT, bottom_outline=True, **sizes)
 
     total = (SMALL**2 + ring(SMALL + LINE, SMALL - LINE)) * HEIGHT
     assert volume_of(mesh, INK) == pytest.approx(total, rel=0.03)
@@ -141,7 +141,7 @@ def test_each_face_chooses_outlines_for_itself(model: Path) -> None:
 def test_raised_artwork_in_a_recess_keeps_the_coin_thickness(model: Path) -> None:
     png(model, SQUARE)
 
-    mesh = on(model, top_style="raised", recess_faces="top", recess_diameter=20, recess_depth=0.8)
+    mesh = on(model, top_depth=HEIGHT, recess_faces="top", recess_diameter=20, recess_depth=0.8)
 
     floor = THICKNESS - 0.8
     assert heights_of(mesh, INK) == pytest.approx((floor, floor + HEIGHT), abs=0.002)
@@ -151,7 +151,7 @@ def test_raised_artwork_in_a_recess_keeps_the_coin_thickness(model: Path) -> Non
 def test_holes_go_through_raised_artwork(model: Path) -> None:
     png(model, SQUARE)
 
-    mesh = on(model, top_style="raised", hole_shape="circle", hole_diameter=6)
+    mesh = on(model, top_depth=HEIGHT, hole_shape="circle", hole_diameter=6)
 
     assert volume_of(mesh, INK) == pytest.approx((SIDE**2 - disc(3)) * HEIGHT, rel=0.01)
 
@@ -159,17 +159,58 @@ def test_holes_go_through_raised_artwork(model: Path) -> None:
 def test_depth_by_shade_can_rise_in_steps(model: Path) -> None:
     chevron(model)
 
-    mesh = on(model, top_mode="relief", top_style="raised", top_depth=0.9)
+    mesh = on(model, top_mode="relief", top_depth=0.9)
 
     zs = sorted({round(z, 1) for shell in coloured(mesh, INK) for _, _, z in shell.vertices})
     assert zs[-3:] == pytest.approx([THICKNESS + 0.3, THICKNESS + 0.6, THICKNESS + 0.9], abs=0.051)
 
 
-def test_raised_artwork_cannot_go_right_through(model: Path) -> None:
+def test_right_through_takes_no_notice_of_the_sign(model: Path) -> None:
     png(model, SQUARE)
 
-    with pytest.raises(RuntimeError, match="right through"):
-        on(model, "through", top_style="raised")
+    sunk = on(model, "through", top_depth=-HEIGHT)
+    risen = on(model, "through", top_depth=HEIGHT)
+
+    assert risen.bounds() == sunk.bounds()
+    assert volume_of(risen, INK) == pytest.approx(volume_of(sunk, INK), rel=1e-6)
+
+
+def test_one_face_can_mix_raised_and_sunk_colours(model: Path) -> None:
+    chevron(model)
+
+    mesh = on(model, **BANDS, top_depth=HEIGHT, top_depth_2=-HEIGHT)
+
+    assert heights_of(mesh, INK) == pytest.approx((THICKNESS, THICKNESS + HEIGHT), abs=0.002)
+    assert heights_of(mesh, RED) == pytest.approx((THICKNESS - HEIGHT, THICKNESS), abs=0.002)
+
+
+@pytest.mark.parametrize(
+    ("depth", "expected"), [(HEIGHT, (THICKNESS, THICKNESS + HEIGHT)), (-0.4, (THICKNESS - 0.4, THICKNESS))]
+)
+def test_the_sign_raises_or_sinks_text(model: Path, depth: float, expected: tuple[float, float]) -> None:
+    mesh = on(model, "off", top_text="I", top_text_size=8, top_text_depth=depth)
+
+    assert heights_of(mesh, INK) == pytest.approx(expected, abs=0.002)
+
+
+@pytest.mark.parametrize("what", ["artwork", "text"])
+def test_a_cutout_that_rises_is_refused(model: Path, what: str) -> None:
+    png(model, SQUARE)
+    defines: dict[str, Value] = (
+        {"top_style": "cutout", "top_depth": HEIGHT}
+        if what == "artwork"
+        else {"top_text": "I", "top_text_style": "cutout", "top_text_depth": HEIGHT}
+    )
+
+    with pytest.raises(RuntimeError, match="negative depth"):
+        on(model, **defines)
+
+
+def test_a_depth_of_nothing_is_refused(model: Path) -> None:
+    png(model, SQUARE)
+
+    with pytest.raises(RuntimeError, match="cannot be 0"):
+        on(model, top_depth=0)
 
 
 def test_outlines_cannot_be_cut_right_through(model: Path) -> None:

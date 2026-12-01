@@ -29,7 +29,7 @@ def span(mesh: Mesh, axis: int, colour: str = INK) -> tuple[float, float]:
 
 
 def test_text_is_printed_in_its_colour_to_its_depth(model: Path) -> None:
-    mesh = lettered(model, top_text="II", top_text_size=6, top_text_depth=0.4)
+    mesh = lettered(model, top_text="II", top_text_size=6, top_text_depth=-0.4)
 
     assert len(coloured(mesh, INK)) == 2, "one shell per letter"
     assert span(mesh, 2) == pytest.approx((THICKNESS - 0.4, THICKNESS), abs=1e-3)
