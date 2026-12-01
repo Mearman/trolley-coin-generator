@@ -15,9 +15,17 @@ MIDDLE = THICKNESS / 2
 # Three shades of clearly different brightness, and limits that separate them from each other and the page.
 SHADES = (20, 75, 200)
 BANDS: dict[str, Value] = {
-    "top_mode": "bands", "top_colours": 3, "top_band_1": 20, "top_band_2": 55, "top_band_3": 90,
-}  # fmt: skip
-CUT: dict[str, Value] = {"top_style": "cutout", "top_style_2": "cutout", "top_style_3": "cutout"}
+    "Top_colours_from": "bands",
+    "Top_colour_count": 3,
+    "Top_colour_1_limit": 20,
+    "Top_colour_2_limit": 55,
+    "Top_colour_3_limit": 90,
+}
+CUT: dict[str, Value] = {
+    "Top_colour_1_finish": "cutout",
+    "Top_colour_2_finish": "cutout",
+    "Top_colour_3_finish": "cutout",
+}
 
 
 def chevron(model: Path) -> None:
@@ -52,7 +60,7 @@ def narrowest(holes: list[list[Segment]]) -> float:
 def test_each_colour_is_its_own_hole_with_a_wall_between(model: Path, wall: float) -> None:
     chevron(model)
 
-    mesh = on(model, "through", colour_border=wall, **BANDS, **CUT)
+    mesh = on(model, "through", Gap_between_colours=wall, **BANDS, **CUT)
 
     outline, *holes = outlines(mesh, MIDDLE)
     assert len(holes) == 3
@@ -75,7 +83,7 @@ def test_walls_come_out_of_the_colours_not_the_outer_edge(model: Path) -> None:
 def test_named_svg_layers_are_cut_with_a_wall(model: Path) -> None:
     layered_svg(model.with_name("default.svg"), ("colour1", 20), ("colour2", 40))
 
-    mesh = on(model, "through", top_source="svg", top_mode="layers", **CUT)
+    mesh = on(model, "through", Top_file_type="svg", Top_colours_from="layers", **CUT)
 
     holes = outlines(mesh, MIDDLE)[1:]
     assert len(holes) == 2
@@ -88,7 +96,7 @@ def test_one_file_per_colour_is_cut_with_a_wall(model: Path) -> None:
         ImageDraw.Draw(image).rectangle((left, 20, left + 29, 79), fill=0)
         image.save(model.with_name(name))
 
-    mesh = on(model, "through", top_mode="files", top_png_2="second.png", **CUT)
+    mesh = on(model, "through", Top_colours_from="files", Top_colour_2_PNG="second.png", **CUT)
 
     holes = outlines(mesh, MIDDLE)[1:]
     assert len(holes) == 2
@@ -98,7 +106,7 @@ def test_one_file_per_colour_is_cut_with_a_wall(model: Path) -> None:
 def test_a_wall_separates_a_hole_from_a_colour(model: Path) -> None:
     chevron(model)
 
-    mesh = on(model, "through", top_style="cutout", **BANDS)
+    mesh = on(model, "through", Top_colour_1_finish="cutout", **BANDS)
 
     assert coloured(mesh, RED) and not coloured(mesh, INK)
     # The two colours share one opening in the coin, held apart from the hole by the wall.
@@ -122,11 +130,11 @@ def test_depth_by_shade_cannot_go_right_through(model: Path) -> None:
     chevron(model)
 
     with pytest.raises(RuntimeError, match="right through"):
-        on(model, "through", top_mode="relief")
+        on(model, "through", Top_colours_from="relief")
 
 
 def test_a_wall_too_thin_to_print_is_refused(model: Path) -> None:
     chevron(model)
 
     with pytest.raises(RuntimeError, match="at least"):
-        on(model, "through", colour_border=0.2, **BANDS, **CUT)
+        on(model, "through", Gap_between_colours=0.2, **BANDS, **CUT)

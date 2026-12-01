@@ -28,7 +28,7 @@ With Docker, from the repository folder:
 
 ```bash
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/work" -w /work openscad/openscad:dev.2025-09-22 \
-  openscad --backend Manifold -o coin.3mf -D 'coin="eur_1"' -D 'top_text="HELLO"' -D 'top_font="DejaVu Sans:style=Bold"' trolley-coin-generator.scad
+  openscad --backend Manifold -o coin.3mf -D 'Coin="eur_1"' -D 'Top_text="HELLO"' -D 'TopFont="DejaVu Sans:style=Bold"' trolley-coin-generator.scad
 ```
 
 This writes `coin.3mf`, a 1 euro sized coin with `HELLO` in a second colour. The engine in this image has only the DejaVu fonts.
@@ -37,29 +37,29 @@ With the OpenSCAD application, open `trolley-coin-generator.scad`, show the Cust
 
 ### Artwork
 
-Put PNG or SVG files beside the model. Settings are the same in the Customizer and on the command line, where each is a `-D 'name=value'` option. The bottom face has the same settings with `bottom_` in place of `top_`.
+Put PNG or SVG files beside the model. Settings are the same in the Customizer and on the command line, where each is a `-D 'name=value'` option. MakerWorld shows each name with spaces for underscores, so `Top_colour_1_depth` is **Top colour 1 depth**. The bottom face has the same settings with `Bottom` in place of `Top`.
 
 | Setting | Meaning |
 |---|---|
-| `image_layout` | Which faces carry artwork: `"off"` (the default), `"top"`, `"bottom"`, `"both"` or `"through"` |
-| `top_source` | `"png"` (the default) or `"svg"`; it must be set to `"svg"` for an SVG |
-| `top_png`, `top_svg` | File names, `default.png` and `default.svg` unless changed |
-| `top_style` | `"colour"` (the default) or `"cutout"` |
-| `top_depth` | Millimetres: negative (-0.6 unless changed) goes into the face, positive rises above it |
-| `top_color` | Filament colour |
-| `top_outline` | Draw a line of `outline_width` round each colour instead of filling it |
-| `top_size`, `top_x`, `top_y` | Size and position |
-| `top_threshold`, `top_invert` | PNG only: how dark a pixel must be to count, or use the light pixels instead |
-| `bottom_source` | `"same"` (the default) reuses the top artwork on the bottom, keeping the bottom's own style, depth and colour |
+| `Artwork_faces` | Which faces carry artwork: `"off"` (the default), `"top"`, `"bottom"`, `"both"` or `"through"` |
+| `Top_file_type` | `"png"` (the default) or `"svg"`; it must be set to `"svg"` for an SVG |
+| `Top_PNG`, `Top_SVG` | File names, `default.png` and `default.svg` unless changed |
+| `Top_colour_1_finish` | `"colour"` (the default) or `"cutout"` |
+| `Top_colour_1_depth` | Millimetres: negative (-0.6 unless changed) goes into the face, positive rises above it |
+| `Top_colour_1` | Filament colour |
+| `Top_outlines_only` | Draw a line of `Outline_width` round each colour instead of filling it |
+| `Top_size`, `Top_move_right`, `Top_move_up` | Size and position |
+| `Top_threshold`, `Top_invert` | PNG only: how dark a pixel must be to count, or use the light pixels instead |
+| `Bottom_file_type` | `"same"` (the default) reuses the top artwork on the bottom, keeping the bottom's own finish, depth and colour |
 
 One PNG on the top, from the repository folder with your file saved as `default.png`:
 
 ```bash
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/work" -w /work openscad/openscad:dev.2025-09-22 \
-  openscad --backend Manifold -o coin.3mf -D 'image_layout="top"' trolley-coin-generator.scad
+  openscad --backend Manifold -o coin.3mf -D 'Artwork_faces="top"' trolley-coin-generator.scad
 ```
 
-For an SVG saved as `default.svg`, add `-D 'top_source="svg"'`. Check the output for `WARNING` lines: a missing file gives a warning and a plain coin.
+For an SVG saved as `default.svg`, add `-D 'Top_file_type="svg"'`. Check the output for `WARNING` lines: a missing file gives a warning and a plain coin.
 
 - PNG: dark shapes on a white background. Transparency is ignored, so flatten onto white first. An image needs both darker and lighter pixels than the threshold, or nothing is selected.
 - SVG: filled shapes (convert strokes to paths). Fill colours are not read.
@@ -67,44 +67,44 @@ For an SVG saved as `default.svg`, add `-D 'top_source="svg"'`. Check the output
 
 ### Several colours or depths
 
-Set `top_mode`, then give each colour its own `top_style`, `top_depth` and `top_color`, with `_2` or `_3` on the end for the second and third. `top_colours` says how many (2 unless changed).
+Set `Top_colours_from`, then give each colour its own `Top_colour_1_finish`, `Top_colour_1_depth` and `Top_colour_1`, with `_2` or `_3` on the end for the second and third. `Top_colour_count` says how many (2 unless changed).
 
-| `top_mode` | Needs | Also set |
+| `Top_colours_from` | Needs | Also set |
 |---|---|---|
-| `"bands"` | PNG | `top_band_1` to `top_band_3`: rising darkness limits |
-| `"relief"` | PNG | `top_levels` and `top_depth`; darker is deeper, or higher when the depth is positive |
+| `"bands"` | PNG | `Top_colour_1_limit` to `Top_colour_3_limit`: rising darkness limits |
+| `"relief"` | PNG | `Top_shade_steps` and `Top_colour_1_depth`; darker is deeper, or higher when the depth is positive |
 | `"layers"` | SVG with layers named `colour1` to `colour3` | |
-| `"files"` with PNG | `top_png`, `top_png_2`, `top_png_3`, all the same pixel size | |
-| `"files"` with SVG | `top_svg`, `top_svg_2`, `top_svg_3`, all with the same page size | |
+| `"files"` with PNG | `Top_PNG`, `Top_colour_2_PNG`, `Top_colour_3_PNG`, all the same pixel size | |
+| `"files"` with SVG | `Top_SVG`, `Top_colour_2_SVG`, `Top_colour_3_SVG`, all with the same page size | |
 
 ### A hole for each colour
 
-With `image_layout` set to `"through"`, give each colour the `"cutout"` style to cut it right through as its own hole. `colour_border` (0.8 mm unless changed) of coin is left where two colours meet; it is taken from the higher-numbered colour, so the outer edge keeps its drawn shape. Use `top_mode` `"bands"` for a PNG, with `top_band_1` to `top_band_3` set so that each of your colours falls below its own limit and the background above the last, or `"layers"` or `"files"` for an SVG. Colours are told apart by brightness, and an SVG's fill colours are not read.
+With `Artwork_faces` set to `"through"`, give each colour the `"cutout"` finish to cut it right through as its own hole. `Gap_between_colours` (0.8 mm unless changed) of coin is left where two colours meet; it is taken from the higher-numbered colour, so the outer edge keeps its drawn shape. Use `Top_colours_from` `"bands"` for a PNG, with `Top_colour_1_limit` to `Top_colour_3_limit` set so that each of your colours falls below its own limit and the background above the last, or `"layers"` or `"files"` for an SVG. Colours are told apart by brightness, and an SVG's fill colours are not read.
 
 A colour completely surrounded by another comes loose, as does any part of the coin that a hole surrounds.
 
 ### Raised artwork and outlines
 
-The sign of each depth chooses the direction: negative goes into the face, as a flush inlay (`"colour"`) or a pocket (`"cutout"`), and positive raises the colour above the face. Text follows the same rule. This works on one face or both, and `top_outline` turns each colour's area into a line round it.
+The sign of each depth chooses the direction: negative goes into the face, as a flush inlay (`"colour"`) or a pocket (`"cutout"`), and positive raises the colour above the face. Text follows the same rule. This works on one face or both, and `Top_outlines_only` turns each colour's area into a line round it.
 
-- Two neighbouring colours that are both raised, or both cut out, keep `colour_border` of the coin between them so that each reads as its own piece. Set it to `0` to let them meet.
+- Two neighbouring colours that are both raised, or both cut out, keep `Gap_between_colours` of the coin between them so that each reads as its own piece. Set it to `0` to let them meet.
 - Outlines share the line along a boundary. They can be inlaid, sunk as grooves or raised, but not cut right through, which would free the colours.
 - Raised artwork adds to the coin's thickness, so check that it still fits your trolley. A recess at least as deep as the artwork is high keeps the artwork below the rim.
 - On the bottom face, raised artwork would be the only part touching the print bed. Use a recess or sink the bottom artwork instead.
 
 ### Text
 
-`top_text` and `top_text_2` hold the lines; `top_text_layout` is `"line"`, `"arc_top"` or `"arc_bottom"`.
+`Top_text` and `Top_text_line_2` hold the lines; `Top_text_shape` is `"line"`, `"arc_top"` or `"arc_bottom"`, and `TopFont` names the font.
 
 ### Colour depth
 
-Turn on `keep_colour_depth` (**Keep colour depth** under **Images**, off unless changed) to print coloured artwork and text at their set depth. It leaves a narrow groove around every such shape. Beside the coin colour the shape keeps its drawn size. Where two coloured shapes meet, the higher-numbered colour is trimmed to make the groove, and artwork is trimmed around text. Shapes keep their drawn size.
+Turn on `Keep_colour_depth` (**Keep colour depth** under **Fine tuning**, off unless changed) to print coloured artwork and text at their set depth. It leaves a narrow groove around every such shape. Beside the coin colour the shape keeps its drawn size. Where two coloured shapes meet, the higher-numbered colour is trimmed to make the groove, and artwork is trimmed around text.
 
 It has no effect on colour that goes right through, which would come loose: that prints in the outer layers of each face with the coin colour between. To colour the whole thickness, split the object into parts in your slicer and give each part its filament.
 
 ## Limits
 
-- **In Bambu Studio, MakerWorld's 3MF does not keep the depth of coloured shapes unless you ask it to.** The colour is painted onto the surface and the slicer decides how many layers it goes down (5 from the top and 3 from the bottom with the exported settings). Both faces still show the colour. [`keep_colour_depth`](#colour-depth) changes this for shapes with a floor. Cutouts are shapes in the model itself.
+- **In Bambu Studio, MakerWorld's 3MF does not keep the depth of coloured shapes unless you ask it to.** The colour is painted onto the surface and the slicer decides how many layers it goes down (5 from the top and 3 from the bottom with the exported settings). Both faces still show the colour. [`Keep_colour_depth`](#colour-depth) changes this for shapes with a floor. Cutouts are shapes in the model itself.
 - On MakerWorld, an upload slot left empty puts MakerWorld's sample logo on the coin. What else has been checked there is in the [publishing checklist](docs/makerworld.md).
 - Large or grainy images, and several brightness bands, take much longer to render and may exceed MakerWorld's time limit.
 - Cutting artwork or text right through drops enclosed islands, such as the middle of an `O`.

@@ -52,14 +52,14 @@ def widths(mesh: Mesh) -> list[float]:
 def test_round_coin_has_its_published_size(model: Path, coin: str) -> None:
     diameter, thickness = ROUND[coin]
 
-    mesh = build(model, coin=coin)
+    mesh = build(model, Coin=coin)
 
     assert size(mesh) == pytest.approx((diameter, diameter, thickness), abs=1e-3)
     assert min(widths(mesh)) == pytest.approx(diameter, abs=0.01)
 
 
 def test_uk_pound_has_twelve_sides_with_both_published_diameters(model: Path) -> None:
-    mesh = build(model, coin="gbp_1")
+    mesh = build(model, Coin="gbp_1")
 
     assert size(mesh)[1:] == pytest.approx((23.03, 2.8), abs=1e-3)
     assert max(radii(mesh)) == pytest.approx(23.43 / 2, abs=1e-3)
@@ -70,7 +70,7 @@ def test_uk_pound_has_twelve_sides_with_both_published_diameters(model: Path) ->
 def test_curved_coin_has_the_same_width_in_every_direction(
     model: Path, coin: str, width: float, thickness: float
 ) -> None:
-    mesh = build(model, coin=coin)
+    mesh = build(model, Coin=coin)
 
     assert min(widths(mesh)) == pytest.approx(width, abs=0.01)
     assert max(widths(mesh)) == pytest.approx(width, abs=0.01)
@@ -79,7 +79,7 @@ def test_curved_coin_has_the_same_width_in_every_direction(
 
 
 def test_malaysian_fifty_sen_has_nine_notches(model: Path) -> None:
-    mesh = build(model, coin="myr_50sen")
+    mesh = build(model, Coin="myr_50sen")
 
     ring = sorted(
         (math.atan2(y, x), math.hypot(x, y)) for x, y, z in mesh.vertices if z == 0 and math.hypot(x, y) > 1
@@ -93,12 +93,12 @@ def test_malaysian_fifty_sen_has_nine_notches(model: Path) -> None:
 
 def test_corner_rounding_takes_the_corners_off_a_square(model: Path) -> None:
     square: dict[str, Value] = {
-        "coin": "custom", "custom_shape": "polygon", "custom_sides": 4,
-        "custom_diameter": 35, "custom_across_flats": 20, "custom_thickness": 2,
+        "Coin": "custom", "Custom_shape": "polygon", "Custom_sides": 4,
+        "Custom_diameter": 35, "Custom_flat_to_flat": 20, "Custom_thickness": 2,
     }  # fmt: skip
 
     sharp = build(model, **square)
-    rounded = build(model, corner_rounding=3, **square)
+    rounded = build(model, Corner_rounding=3, **square)
 
     # Each right-angled corner loses the area between a square of side r and its quarter circle.
     assert sharp.volume() - rounded.volume() == pytest.approx((4 - math.pi) * 3**2 * 2, rel=0.01)
@@ -106,8 +106,8 @@ def test_corner_rounding_takes_the_corners_off_a_square(model: Path) -> None:
 
 
 def test_corner_rounding_keeps_the_flats_of_the_pound(model: Path) -> None:
-    sharp = build(model, coin="gbp_1")
-    rounded = build(model, coin="gbp_1", corner_rounding=3)
+    sharp = build(model, Coin="gbp_1")
+    rounded = build(model, Coin="gbp_1", Corner_rounding=3)
 
     assert min(widths(rounded)) == pytest.approx(23.03, abs=0.01)
     assert rounded.volume() < sharp.volume()
@@ -115,8 +115,8 @@ def test_corner_rounding_keeps_the_flats_of_the_pound(model: Path) -> None:
 
 def test_custom_polygon_uses_its_own_figures(model: Path) -> None:
     mesh = build(
-        model, coin="custom", custom_shape="polygon", custom_sides=8,
-        custom_diameter=30, custom_across_flats=24, custom_thickness=3,
+        model, Coin="custom", Custom_shape="polygon", Custom_sides=8,
+        Custom_diameter=30, Custom_flat_to_flat=24, Custom_thickness=3,
     )  # fmt: skip
 
     assert size(mesh)[1:] == pytest.approx((24, 3), abs=1e-3)
@@ -131,11 +131,11 @@ def test_custom_svg_outline_fits_its_longest_side(model: Path, canvas: tuple[int
         f'viewBox="0 0 {width} {height}"><rect width="{width}" height="{height}"/></svg>'
     )
 
-    mesh = build(model, coin="custom", custom_shape="svg", custom_diameter=28)
+    mesh = build(model, Coin="custom", Custom_shape="svg", Custom_diameter=28)
 
     assert size(mesh)[:2] == pytest.approx((28 * width / 40, 28 * height / 40), abs=0.01)
 
 
 def test_even_sided_curve_is_refused(model: Path) -> None:
     with pytest.raises(RuntimeError, match="odd number of sides"):
-        build(model, coin="custom", custom_shape="curve", custom_sides=8)
+        build(model, Coin="custom", Custom_shape="curve", Custom_sides=8)
