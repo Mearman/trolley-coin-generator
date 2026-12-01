@@ -65,7 +65,7 @@ The export sets `slice_closing_radius` to 0.049 mm, and the gaps that merged are
 
 ## Keep colour depth on MakerWorld
 
-Exports from Parametric Model Maker with `keep_colour_depth` on, sliced with the same Bambu Studio version, on the 2.8 mm coin.
+Exports from Parametric Model Maker with `Keep_colour_depth` on, sliced with the same Bambu Studio version, on the 2.8 mm coin.
 
 - One PNG with text over it, 0.6 mm deep: coloured in the top three layers, as modelled.
 - Two brightness bands, 0.6 mm and 1.4 mm deep: the colours sliced to three and seven layers, as modelled, and cross-sections held 0.13 mm between the colours and between colour and coin.
@@ -78,14 +78,14 @@ Exports from Parametric Model Maker with `keep_colour_depth` on, sliced with the
 Exports from Parametric Model Maker, measured from the painted triangles of each 3MF.
 
 - A PNG drawn in one corner of its image, two named SVG layers drawn off the middle of their page, and two off-centre PNGs in two upload slots each came out centred on the face at the chosen size, with the layers and the files registered.
-- A dense image on both faces in two brightness bands with `keep_colour_depth` on was centred on both, and generated about as quickly as with the model that did not centre.
+- A dense image on both faces in two brightness bands with `Keep_colour_depth` on was centred on both, and generated about as quickly as with the model that did not centre.
 - Depth by shade gave one coloured shape stepped in whole 0.2 mm layers down to the set depth.
 - The 20p generated at its width.
 - An upload slot left empty supplied MakerWorld's sample logo.
 
 ## Cut-through colours on MakerWorld
 
-A PNG logo of three flat colours, uploaded to Parametric Model Maker on the 12-sided pound with `image_layout` right through, brightness bands limited at 22, 55 and 90 percent and every colour cut out, exported as one watertight piece with three separate holes, the walls between them at the set `colour_border`.
+A PNG logo of three flat colours, uploaded to Parametric Model Maker on the 12-sided pound with `Artwork_faces` right through, brightness bands limited at 22, 55 and 90 percent and every colour cut out, exported as one watertight piece with three separate holes, the walls between them at the set `Gap_between_colours`.
 
 ## Not yet observed
 

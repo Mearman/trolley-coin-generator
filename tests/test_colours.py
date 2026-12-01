@@ -32,7 +32,14 @@ def lowest(mesh: Mesh, colour: str) -> float:
 def test_bands_give_each_brightness_its_own_colour_and_depth(model: Path) -> None:
     shades(model)
 
-    mesh = on(model, top_mode="bands", top_colours=3, top_depth=-0.8, top_depth_2=-0.6, top_depth_3=-0.4)
+    mesh = on(
+        model,
+        Top_colours_from="bands",
+        Top_colour_count=3,
+        Top_colour_1_depth=-0.8,
+        Top_colour_2_depth=-0.6,
+        Top_colour_3_depth=-0.4,
+    )
 
     third = SIDE**2 / 3
     for colour, depth in ((INK, 0.8), (RED, 0.6), (BLUE, 0.4)):
@@ -44,7 +51,7 @@ def test_bands_give_each_brightness_its_own_colour_and_depth(model: Path) -> Non
 def test_a_band_can_be_a_cutout_beside_coloured_ones(model: Path) -> None:
     shades(model)
 
-    mesh = on(model, top_mode="bands", top_colours=2, top_style_2="cutout")
+    mesh = on(model, Top_colours_from="bands", Top_colour_count=2, Top_colour_2_finish="cutout")
 
     # Two stripes are drawn, so the artwork is two thirds as wide as it is tall.
     stripe = SIDE**2 / 3
@@ -57,13 +64,19 @@ def test_band_percentages_must_rise(model: Path) -> None:
     shades(model)
 
     with pytest.raises(RuntimeError, match="must rise"):
-        on(model, top_mode="bands", top_band_1=60)
+        on(model, Top_colours_from="bands", Top_colour_1_limit=60)
 
 
 def test_relief_cuts_darker_shades_deeper(model: Path) -> None:
     shades(model)
 
-    mesh = on(model, top_mode="relief", top_levels=3, top_depth=-0.9, top_style="cutout")
+    mesh = on(
+        model,
+        Top_colours_from="relief",
+        Top_shade_steps=3,
+        Top_colour_1_depth=-0.9,
+        Top_colour_1_finish="cutout",
+    )
 
     # Black reaches every step, dark grey two of them and light grey one.
     removed = SIDE**2 / 3 * (0.9 + 0.6 + 0.3)
@@ -75,7 +88,7 @@ def test_relief_cuts_darker_shades_deeper(model: Path) -> None:
 def test_relief_can_be_filled_with_one_colour(model: Path) -> None:
     shades(model)
 
-    mesh = on(model, top_mode="relief", top_levels=3, top_depth=-0.9)
+    mesh = on(model, Top_colours_from="relief", Top_shade_steps=3, Top_colour_1_depth=-0.9)
 
     assert volume_of(mesh, INK) == pytest.approx(SIDE**2 / 3 * 1.8, rel=0.04)
 
@@ -95,7 +108,7 @@ def layered_svg(path: Path, *layers: tuple[str, int]) -> None:
 
 
 def on_page(model: Path, **defines: Value) -> Mesh:
-    return on(model, "top", top_source="svg", **defines)
+    return on(model, "top", Top_file_type="svg", **defines)
 
 
 def assert_two_registered_squares(mesh: Mesh) -> None:
@@ -109,14 +122,14 @@ def assert_two_registered_squares(mesh: Mesh) -> None:
 def test_svg_layers_stay_registered(model: Path) -> None:
     layered_svg(model.with_name("default.svg"), ("colour1", 20), ("colour2", 60))
 
-    assert_two_registered_squares(on_page(model, top_mode="layers"))
+    assert_two_registered_squares(on_page(model, Top_colours_from="layers"))
 
 
 def test_one_svg_per_colour_stays_registered(model: Path) -> None:
     layered_svg(model.with_name("default.svg"), ("only", 20))
     layered_svg(model.with_name("second.svg"), ("only", 60))
 
-    mesh = on_page(model, top_mode="files", top_svg_2="second.svg")
+    mesh = on_page(model, Top_colours_from="files", Top_colour_2_SVG="second.svg")
 
     assert_two_registered_squares(mesh)
 
@@ -125,7 +138,7 @@ def test_one_png_per_colour_stays_registered(model: Path) -> None:
     png(model, (20, 40, 39, 59))
     png(model, (60, 40, 79, 59), name="second.png")
 
-    mesh = on(model, top_mode="files", top_png_2="second.png")
+    mesh = on(model, Top_colours_from="files", Top_colour_2_PNG="second.png")
 
     assert centre_x(mesh, INK) == pytest.approx(-centre_x(mesh, RED), abs=0.05)
     assert volume_of(mesh, INK) == pytest.approx(volume_of(mesh, RED), rel=0.02)
@@ -135,7 +148,7 @@ def test_overlapping_colours_go_to_the_lower_number(model: Path) -> None:
     png(model, (20, 20, 59, 79))
     png(model, (40, 20, 79, 79), name="second.png")
 
-    mesh = on(model, top_mode="files", top_png_2="second.png")
+    mesh = on(model, Top_colours_from="files", Top_colour_2_PNG="second.png")
 
     assert volume_of(mesh, INK) == pytest.approx(2 * volume_of(mesh, RED), rel=0.04)
 
@@ -143,7 +156,7 @@ def test_overlapping_colours_go_to_the_lower_number(model: Path) -> None:
 def test_each_face_chooses_its_own_mode(model: Path) -> None:
     shades(model)
 
-    mesh = on(model, "both", top_mode="bands", bottom_source="png", bottom_color="#00FF00")
+    mesh = on(model, "both", Top_colours_from="bands", Bottom_file_type="png", Bottom_colour_1="#00FF00")
 
     assert coloured(mesh, RED)
     assert volume_of(mesh, "#00FF00") > 0
@@ -155,4 +168,4 @@ def test_each_face_chooses_its_own_mode(model: Path) -> None:
 )
 def test_a_mode_the_file_cannot_serve_is_refused(model: Path, source: str, mode: str, reason: str) -> None:
     with pytest.raises(RuntimeError, match=reason):
-        on(model, top_source=source, top_mode=mode)
+        on(model, Top_file_type=source, Top_colours_from=mode)

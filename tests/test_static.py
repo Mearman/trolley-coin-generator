@@ -1,15 +1,31 @@
 """Rules about the model's text that MakerWorld's customiser or this repository depend on."""
 
 import re
+from itertools import pairwise
 
 from conftest import MODEL
 
 ROOT = MODEL.parent
 SOURCE = MODEL.read_text()
+# MakerWorld labels each setting with its name, underscores as spaces, and shows the comment directly above.
+PANEL = SOURCE.split("/* [Hidden] */", 1)[0]
+# Label and description characters that fit on one panel line; more squeezes the label into a narrow column.
+PANEL_LINE = 44
+
+
+def settings() -> list[tuple[str, str, str]]:
+    """Each setting in the panel as its name, the line directly above it and its widget comment."""
+    lines = PANEL.splitlines()
+    found = []
+    for above, line in pairwise(lines):
+        if match := re.fullmatch(r"(\w+) = .*?;(?: // (.*))?", line):
+            found.append((match[1], above, match[2] or ""))
+    assert found
+    return found
 
 
 def dropdown_ids() -> list[str]:
-    match = re.search(r'^coin = "\w+"; // \[(.*)\]$', SOURCE, re.M)
+    match = re.search(r'^Coin = "\w+"; // \[(.*)\]$', SOURCE, re.M)
     assert match
     return [option.split(":")[0] for option in match.group(1).split(", ")]
 
@@ -44,3 +60,22 @@ def test_the_model_is_self_contained_and_free_of_debug_modifiers() -> None:
     code = re.sub(r"//.*", "", SOURCE)
     assert not re.search(r"^\s*(include|use)\s*<", code, re.M)
     assert not re.search(r"^\s*[#%!*]\s*\w+\s*\(", code, re.M)
+
+
+def test_every_setting_has_a_description_that_fits_beside_its_label() -> None:
+    for name, above, _ in settings():
+        assert above.startswith("// "), f"{name} has no description directly above it"
+        assert len(name) + len(above.removeprefix("// ")) <= PANEL_LINE, f"{name}: {above}"
+
+
+def test_every_label_reads_as_words() -> None:
+    for name, _, widget in settings():
+        assert name[0].isupper(), f"{name} would be labelled like code"
+        assert "color" not in name.lower(), f"{name} is spelt the American way"
+        # The font picker shows the name as written, underscores included.
+        assert widget != "font" or "_" not in name, name
+
+
+def test_no_section_repeats_its_settings_in_every_other() -> None:
+    # The customiser copies the settings of a section called Global into all the others.
+    assert "/* [Global] */" not in PANEL

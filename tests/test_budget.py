@@ -20,7 +20,7 @@ BASELINE = 107_756
 
 
 def triangles(model: Path, layout: str) -> int:
-    result = render(model, model.with_name("out.3mf"), {"image_layout": layout})
+    result = render(model, model.with_name("out.3mf"), {"Artwork_faces": layout})
     return sum(len(mesh.triangles) for mesh in read_3mf(result.output))
 
 

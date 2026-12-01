@@ -6,7 +6,7 @@ A real coin measured with calipers beats any figure here: open an issue with the
 
 ## Outlines that are not circles
 
-- `gbp_1`: a 12-sided polygon 23.03 across the flats, cut back to a 23.43 circle. The rounding of its edges and corners is not published; `corner_rounding` softens it.
+- `gbp_1`: a 12-sided polygon 23.03 across the flats, cut back to a 23.43 circle. The rounding of its edges and corners is not published; `Corner_rounding` softens it.
 - `gbp_20p` and `cad_1`: curves of constant width with 7 and 11 sides. The 20p's constant width of 21.4 is inferred from the proclamation's "equilateral curve heptagon" of that diameter; the Canadian curve's constant width has a secondary source only. No corner radius is published.
 - `myr_50sen`: a circle with 9 notches. Their depth (0.3) and radius (1.8) are estimates from the central bank's photograph, [wb:20220424165141](http://web.archive.org/web/20220424165141/https://www.bnm.gov.my/web/bnm-coins/distinctively-malaysia).
 

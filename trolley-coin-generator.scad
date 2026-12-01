@@ -2,244 +2,412 @@
 // Licensed CC BY-NC-SA 4.0. Dimensions are millimetres; sources are listed in docs/coin-sources.md.
 
 /* [Coin] */
-// Which coin the token matches
-coin = "gbp_1"; // [us_25c:US quarter, cad_1:Canada 1 dollar, cad_25c:Canada 25 cents, eur_1:Euro 1, eur_2:Euro 2, eur_50c:Euro 50 cent, gbp_1:UK 1 pound, gbp_20p:UK 20 pence, gbp_2:UK 2 pounds, chf_1:Swiss 1 franc, chf_2:Swiss 2 francs, pln_1:Poland 1 zloty, pln_2:Poland 2 zlote, pln_5:Poland 5 zlotych, sek_5:Sweden 5 kronor, sek_10:Sweden 10 kronor, dkk_10:Denmark 10 kroner, dkk_20:Denmark 20 kroner, nok_10:Norway 10 kroner, nok_20:Norway 20 kroner, czk_10:Czech 10 korun, huf_100:Hungary 100 forint, aud_1:Australia 1 dollar, aud_2:Australia 2 dollars, nzd_1:New Zealand 1 dollar, nzd_2:New Zealand 2 dollars, cny_1:China 1 yuan (2019), cny_1_1999:China 1 yuan (1999), hkd_5:Hong Kong 5 dollars, twd_10:Taiwan 10 dollars, krw_100:Korea 100 won, krw_500:Korea 500 won, jpy_100:Japan 100 yen, sgd_1:Singapore 1 dollar, myr_50sen:Malaysia 50 sen, zar_5:South Africa 5 rand, aed_1:UAE 1 dirham, custom:Custom coin]
-// Colour of the coin
-body_color = "#C0C0C0"; // color
-// Rounds the corners of coins that are not circles
-corner_rounding = 0; // [0:0.1:8]
+// The coin to match
+Coin = "gbp_1"; // [us_25c:US quarter, cad_1:Canada 1 dollar, cad_25c:Canada 25 cents, eur_1:Euro 1, eur_2:Euro 2, eur_50c:Euro 50 cent, gbp_1:UK 1 pound, gbp_20p:UK 20 pence, gbp_2:UK 2 pounds, chf_1:Swiss 1 franc, chf_2:Swiss 2 francs, pln_1:Poland 1 zloty, pln_2:Poland 2 zlote, pln_5:Poland 5 zlotych, sek_5:Sweden 5 kronor, sek_10:Sweden 10 kronor, dkk_10:Denmark 10 kroner, dkk_20:Denmark 20 kroner, nok_10:Norway 10 kroner, nok_20:Norway 20 kroner, czk_10:Czech 10 korun, huf_100:Hungary 100 forint, aud_1:Australia 1 dollar, aud_2:Australia 2 dollars, nzd_1:New Zealand 1 dollar, nzd_2:New Zealand 2 dollars, cny_1:China 1 yuan (2019), cny_1_1999:China 1 yuan (1999), hkd_5:Hong Kong 5 dollars, twd_10:Taiwan 10 dollars, krw_100:Korea 100 won, krw_500:Korea 500 won, jpy_100:Japan 100 yen, sgd_1:Singapore 1 dollar, myr_50sen:Malaysia 50 sen, zar_5:South Africa 5 rand, aed_1:UAE 1 dirham, custom:Custom coin]
 
-/* [Custom coin] */
-// Outline of a custom coin
-custom_shape = "round"; // [round:Round, polygon:Polygon, curve:Curve of constant width, svg:SVG outline]
-// Diameter: corner to corner for polygons, the constant width for curves, the longest side for SVG
-custom_diameter = 23.25; // [15:0.01:35]
-// Flat to flat distance of a polygon
-custom_across_flats = 23; // [15:0.01:35]
-// Number of sides; a curve of constant width needs an odd number
-custom_sides = 12; // [3:1:20]
-// Thickness
-custom_thickness = 2.3; // [1:0.01:4]
-// Upload the outline of a custom coin as filled shapes
-outline_svg = "default.svg";
+// Main filament
+Coin_colour = "#C0C0C0"; // color
 
-/* [Centre hole] */
-// A hole through the middle
-hole_shape = "off"; // [off:None, circle:Circle, outline:Coin outline]
-// Diameter of a circular hole
-hole_diameter = 8; // [2:0.1:25]
-// Width of the ring left around an outline-shaped hole
-hole_inset = 6; // [1.2:0.1:15]
+// Then add it below
+Artwork_faces = "off"; // [off:No artwork, top:Top, bottom:Bottom, both:Both faces, through:Right through the coin]
 
-/* [Centre recess] */
-// Faces with a shallow pocket in the middle
-recess_faces = "off"; // [off:None, top:Top, bottom:Bottom, both:Both]
-// Shape of the pocket
-recess_shape = "circle"; // [circle:Circle, outline:Coin outline]
-// Diameter of a circular pocket
-recess_diameter = 15; // [4:0.1:30]
-// Width of the rim left around an outline-shaped pocket
-recess_inset = 2.5; // [1.2:0.1:12]
-// Depth of each pocket, reduced if needed to keep a floor
-recess_depth = 0.6; // [0.2:0.1:1.6]
+/* [Top artwork] */
+// Kind you upload
+Top_file_type = "png"; // [png:PNG, svg:SVG]
 
-/* [Keyring hole] */
-// A small hole near the edge
-keyring = false;
-// Diameter of the keyring hole
-keyring_diameter = 4; // [2:0.1:8]
-// Material left between the keyring hole and the edge
-keyring_margin = 1.6; // [1.2:0.1:4]
-// Position around the coin in degrees; 90 is the top
-keyring_angle = 90; // [0:1:359]
-
-/* [Images] */
-// Faces that carry artwork
-image_layout = "off"; // [off:None, top:Top, bottom:Bottom, both:Both faces, through:All the way through]
-// Clear rim kept around artwork and text
-image_margin = 1.5; // [0.6:0.1:5]
-// Width left between two colours that are both raised or both cut out, or that meet right through with either cut out; 0 lets raised or sunk colours meet
-colour_border = 0.8; // [0:0.1:2]
-// Width of the lines on a face that shows outlines
-outline_width = 0.8; // [0.5:0.1:2]
-// Print coloured artwork and text at their set depth, with a thin groove around each shape (no effect right through the coin)
-keep_colour_depth = false;
-
-/* [Top image] */
-// Kind of file to use
-top_source = "png"; // [png:PNG, svg:SVG]
-// How the artwork becomes shapes
-top_mode = "single"; // [single:One colour, bands:PNG brightness bands, relief:PNG depth by shade, layers:SVG layers named colour1 to colour3, files:One file per colour]
-// Draw a line round each colour's shape instead of filling it
-top_outline = false;
 // PNG artwork: dark shapes on an opaque light background (also the first file when using one file per colour)
-top_png = "default.png";
+
+// Dark shapes on white
+Top_PNG = "default.png";
+
 // SVG artwork made of filled shapes (also the first file when using one file per colour)
-top_svg = "default.svg";
-// Longest side of the artwork as a percentage of the space inside the rim
-top_size = 70; // [10:1:150]
-// Move right as seen from this face
-top_x = 0; // [-12:0.1:12]
-// Move up as seen from this face
-top_y = 0; // [-12:0.1:12]
-// How dark a PNG pixel must be to belong to the shape, in percent
-top_threshold = 50; // [1:1:99]
-// Use the light pixels of a PNG instead of the dark ones
-top_invert = false;
 
-/* [Top colours] */
-// Number of colours for brightness bands, layers or separate files
-top_colours = 2; // [1:1:3]
-// Colour 1: print the shape in a filament colour or cut it out
-top_style = "colour"; // [colour:Different colour, cutout:Cutout]
+// Filled shapes
+Top_SVG = "default.svg";
+
+// Filament
+Top_colour_1 = "#000000"; // color
+
+// Print or cut
+Top_colour_1_finish = "colour"; // [colour:Coloured, cutout:Cut out]
+
 // Colour 1: negative goes into the face, positive rises above it (the furthest step in relief)
-top_depth = -0.6; // [-2:0.1:2]
-// Colour 1: filament colour
-top_color = "#000000"; // color
-// Colour 2: print the shape in a filament colour or cut it out
-top_style_2 = "colour"; // [colour:Different colour, cutout:Cutout]
-// Colour 2: negative goes into the face, positive rises above it (the furthest step in relief)
-top_depth_2 = -0.6; // [-2:0.1:2]
-// Colour 2: filament colour
-top_color_2 = "#FF0000"; // color
-// Colour 3: print the shape in a filament colour or cut it out
-top_style_3 = "colour"; // [colour:Different colour, cutout:Cutout]
-// Colour 3: negative goes into the face, positive rises above it (the furthest step in relief)
-top_depth_3 = -0.6; // [-2:0.1:2]
-// Colour 3: filament colour
-top_color_3 = "#0000FF"; // color
-// Brightness bands: pixels darker than this percentage take colour 1
-top_band_1 = 25; // [1:1:97]
-// Pixels darker than this, and not already taken, take colour 2
-top_band_2 = 50; // [2:1:98]
-// Pixels darker than this, and not already taken, take colour 3
-top_band_3 = 75; // [3:1:99]
-// Depth by shade: number of depth steps, each ideally at least one print layer
-top_levels = 3; // [2:1:6]
-// Second PNG when using one file per colour; make every file the same pixel size
-top_png_2 = "default.png";
-// Third PNG when using one file per colour
-top_png_3 = "default.png";
-// Second SVG when using one file per colour; give every file the same page size
-top_svg_2 = "default.svg";
-// Third SVG when using one file per colour
-top_svg_3 = "default.svg";
 
-/* [Bottom image] */
-// Kind of file to use
-bottom_source = "same"; // [same:Same artwork as the top, png:PNG, svg:SVG]
-// How the artwork becomes shapes
-bottom_mode = "single"; // [single:One colour, bands:PNG brightness bands, relief:PNG depth by shade, layers:SVG layers named colour1 to colour3, files:One file per colour]
-// Draw a line round each colour's shape instead of filling it
-bottom_outline = false;
+// - sinks, + raises
+Top_colour_1_depth = -0.6; // [-2:0.1:2]
+
+// Longest side of the artwork as a percentage of the space inside the rim
+
+// % of the space
+Top_size = 70; // [10:1:150]
+
+// Millimetres
+Top_move_right = 0; // [-12:0.1:12]
+
+// Millimetres
+Top_move_up = 0; // [-12:0.1:12]
+
+// How dark a PNG pixel must be to belong to the shape, in percent
+
+// One colour: darkness %
+Top_threshold = 50; // [1:1:99]
+
+// PNG: use light areas
+Top_invert = false;
+
+// Lines, not fills
+Top_outlines_only = false;
+
+/* [Top: more colours] */
+// How to split them
+Top_colours_from = "single"; // [single:One colour, bands:Brightness of a PNG, relief:Depth by shade of a PNG, layers:SVG layers colour1 to colour3, files:One file per colour]
+
+// For several colours
+Top_colour_count = 2; // [1:1:3]
+
+// Brightness bands: pixels darker than this percentage take colour 1
+
+// PNG darker than %
+Top_colour_1_limit = 25; // [1:1:97]
+
+// Filament
+Top_colour_2 = "#FF0000"; // color
+
+// Print or cut
+Top_colour_2_finish = "colour"; // [colour:Coloured, cutout:Cut out]
+
+// - sinks, + raises
+Top_colour_2_depth = -0.6; // [-2:0.1:2]
+
+// Pixels darker than this, and not already taken, take colour 2
+
+// PNG darker than %
+Top_colour_2_limit = 50; // [2:1:98]
+
+// Second PNG when using one file per colour; make every file the same pixel size
+
+// Same pixel size
+Top_colour_2_PNG = "default.png";
+
+// Second SVG when using one file per colour; give every file the same page size
+
+// Same page size
+Top_colour_2_SVG = "default.svg";
+
+// Filament
+Top_colour_3 = "#0000FF"; // color
+
+// Print or cut
+Top_colour_3_finish = "colour"; // [colour:Coloured, cutout:Cut out]
+
+// - sinks, + raises
+Top_colour_3_depth = -0.6; // [-2:0.1:2]
+
+// Pixels darker than this, and not already taken, take colour 3
+
+// PNG darker than %
+Top_colour_3_limit = 75; // [3:1:99]
+
+// Same pixel size
+Top_colour_3_PNG = "default.png";
+
+// Same page size
+Top_colour_3_SVG = "default.svg";
+
+// Depth by shade: number of depth steps, each ideally at least one print layer
+
+// Depth by shade
+Top_shade_steps = 3; // [2:1:6]
+
+/* [Bottom artwork] */
+// Kind you upload
+Bottom_file_type = "same"; // [same:Same as the top, png:PNG, svg:SVG]
+
 // PNG artwork: dark shapes on an opaque light background (also the first file when using one file per colour)
-bottom_png = "default.png";
-// SVG artwork made of filled shapes (also the first file when using one file per colour)
-bottom_svg = "default.svg";
-// Longest side of the artwork as a percentage of the space inside the rim
-bottom_size = 70; // [10:1:150]
-// Move right as seen from this face
-bottom_x = 0; // [-12:0.1:12]
-// Move up as seen from this face
-bottom_y = 0; // [-12:0.1:12]
-// How dark a PNG pixel must be to belong to the shape, in percent
-bottom_threshold = 50; // [1:1:99]
-// Use the light pixels of a PNG instead of the dark ones
-bottom_invert = false;
 
-/* [Bottom colours] */
-// Number of colours for brightness bands, layers or separate files
-bottom_colours = 2; // [1:1:3]
-// Colour 1: print the shape in a filament colour or cut it out
-bottom_style = "colour"; // [colour:Different colour, cutout:Cutout]
+// Dark shapes on white
+Bottom_PNG = "default.png";
+
+// SVG artwork made of filled shapes (also the first file when using one file per colour)
+
+// Filled shapes
+Bottom_SVG = "default.svg";
+
+// Filament
+Bottom_colour_1 = "#000000"; // color
+
+// Print or cut
+Bottom_colour_1_finish = "colour"; // [colour:Coloured, cutout:Cut out]
+
 // Colour 1: negative goes into the face, positive rises above it (the furthest step in relief)
-bottom_depth = -0.6; // [-2:0.1:2]
-// Colour 1: filament colour
-bottom_color = "#000000"; // color
-// Colour 2: print the shape in a filament colour or cut it out
-bottom_style_2 = "colour"; // [colour:Different colour, cutout:Cutout]
-// Colour 2: negative goes into the face, positive rises above it (the furthest step in relief)
-bottom_depth_2 = -0.6; // [-2:0.1:2]
-// Colour 2: filament colour
-bottom_color_2 = "#FF0000"; // color
-// Colour 3: print the shape in a filament colour or cut it out
-bottom_style_3 = "colour"; // [colour:Different colour, cutout:Cutout]
-// Colour 3: negative goes into the face, positive rises above it (the furthest step in relief)
-bottom_depth_3 = -0.6; // [-2:0.1:2]
-// Colour 3: filament colour
-bottom_color_3 = "#0000FF"; // color
+
+// - sinks, + raises
+Bottom_colour_1_depth = -0.6; // [-2:0.1:2]
+
+// Longest side of the artwork as a percentage of the space inside the rim
+
+// % of the space
+Bottom_size = 70; // [10:1:150]
+
+// Millimetres
+Bottom_move_right = 0; // [-12:0.1:12]
+
+// Millimetres
+Bottom_move_up = 0; // [-12:0.1:12]
+
+// How dark a PNG pixel must be to belong to the shape, in percent
+
+// One colour: darkness %
+Bottom_threshold = 50; // [1:1:99]
+
+// PNG: use light areas
+Bottom_invert = false;
+
+// Lines, not fills
+Bottom_outlines_only = false;
+
+/* [Bottom: more colours] */
+// How to split them
+Bottom_colours_from = "single"; // [single:One colour, bands:Brightness of a PNG, relief:Depth by shade of a PNG, layers:SVG layers colour1 to colour3, files:One file per colour]
+
+// For several colours
+Bottom_colour_count = 2; // [1:1:3]
+
 // Brightness bands: pixels darker than this percentage take colour 1
-bottom_band_1 = 25; // [1:1:97]
+
+// PNG darker than %
+Bottom_colour_1_limit = 25; // [1:1:97]
+
+// Filament
+Bottom_colour_2 = "#FF0000"; // color
+
+// Print or cut
+Bottom_colour_2_finish = "colour"; // [colour:Coloured, cutout:Cut out]
+
+// - sinks, + raises
+Bottom_colour_2_depth = -0.6; // [-2:0.1:2]
+
 // Pixels darker than this, and not already taken, take colour 2
-bottom_band_2 = 50; // [2:1:98]
-// Pixels darker than this, and not already taken, take colour 3
-bottom_band_3 = 75; // [3:1:99]
-// Depth by shade: number of depth steps, each ideally at least one print layer
-bottom_levels = 3; // [2:1:6]
+
+// PNG darker than %
+Bottom_colour_2_limit = 50; // [2:1:98]
+
 // Second PNG when using one file per colour; make every file the same pixel size
-bottom_png_2 = "default.png";
-// Third PNG when using one file per colour
-bottom_png_3 = "default.png";
+
+// Same pixel size
+Bottom_colour_2_PNG = "default.png";
+
 // Second SVG when using one file per colour; give every file the same page size
-bottom_svg_2 = "default.svg";
-// Third SVG when using one file per colour
-bottom_svg_3 = "default.svg";
+
+// Same page size
+Bottom_colour_2_SVG = "default.svg";
+
+// Filament
+Bottom_colour_3 = "#0000FF"; // color
+
+// Print or cut
+Bottom_colour_3_finish = "colour"; // [colour:Coloured, cutout:Cut out]
+
+// - sinks, + raises
+Bottom_colour_3_depth = -0.6; // [-2:0.1:2]
+
+// Pixels darker than this, and not already taken, take colour 3
+
+// PNG darker than %
+Bottom_colour_3_limit = 75; // [3:1:99]
+
+// Same pixel size
+Bottom_colour_3_PNG = "default.png";
+
+// Same page size
+Bottom_colour_3_SVG = "default.svg";
+
+// Depth by shade: number of depth steps, each ideally at least one print layer
+
+// Depth by shade
+Bottom_shade_steps = 3; // [2:1:6]
 
 /* [Top text] */
 // First line; leave both lines empty for no text
-top_text = "";
+
+// Blank for none
+Top_text = "";
+
 // Second line: below the first, or on the opposite side of the rim for curved text
-top_text_2 = "";
-// Cut or colour the top text right through the coin
-top_text_through = false;
-// Straight, or curved along the rim starting at the top or bottom
-top_text_layout = "line"; // [line:Straight, arc_top:Curved along the top, arc_bottom:Curved along the bottom]
-// Font
-top_font = "Roboto:style=Bold"; // font
-// Letter height
-top_text_size = 4; // [1.5:0.1:12]
-// Space between letters; curved text estimates letter widths, so adjust this by eye
-top_text_spacing = 1; // [0.6:0.05:2]
-// Move right as seen from this face
-top_text_x = 0; // [-12:0.1:12]
-// Move up as seen from this face
-top_text_y = 0; // [-12:0.1:12]
-// Turn anticlockwise as seen from this face
-top_text_rotation = 0; // [-180:1:180]
-// Print the text in a colour or cut it out
-top_text_style = "colour"; // [colour:Different colour, cutout:Cutout]
+
+// Optional
+Top_text_line_2 = "";
+
+// Typeface
+TopFont = "Roboto:style=Bold"; // font
+
+// Millimetres
+Top_text_height = 4; // [1.5:0.1:12]
+
+// Filament
+Top_text_colour = "#000000"; // color
+
+// Print or cut
+Top_text_finish = "colour"; // [colour:Coloured, cutout:Cut out]
+
 // Negative sinks the text into the face, positive raises it above the face
-top_text_depth = -0.6; // [-2:0.1:2]
-// Filament colour of the text
-top_text_color = "#000000"; // color
+
+// - sinks, + raises
+Top_text_depth = -0.6; // [-2:0.1:2]
+
+// Straight or curved
+Top_text_shape = "line"; // [line:Straight, arc_top:Curved along the top, arc_bottom:Curved along the bottom]
+
+// Space between letters; curved text estimates letter widths, so adjust this by eye
+
+// 1 is normal
+Top_letter_spacing = 1; // [0.6:0.05:2]
+
+// Millimetres
+Top_text_move_right = 0; // [-12:0.1:12]
+
+// Millimetres
+Top_text_move_up = 0; // [-12:0.1:12]
+
+// Degrees
+Top_text_turn = 0; // [-180:1:180]
+
+// Cut or colour the top text right through the coin
+
+// Shows on both faces
+Top_text_right_through = false;
 
 /* [Bottom text] */
-// First line; leave both lines empty for no text
-bottom_text = "";
-// Second line: below the first, or on the opposite side of the rim for curved text
-bottom_text_2 = "";
 // Use the top text, with its font and placement, on the bottom too
-bottom_text_repeat = false;
-// Straight, or curved along the rim starting at the top or bottom
-bottom_text_layout = "line"; // [line:Straight, arc_top:Curved along the top, arc_bottom:Curved along the bottom]
-// Font
-bottom_font = "Roboto:style=Bold"; // font
-// Letter height
-bottom_text_size = 4; // [1.5:0.1:12]
-// Space between letters; curved text estimates letter widths, so adjust this by eye
-bottom_text_spacing = 1; // [0.6:0.05:2]
-// Move right as seen from this face
-bottom_text_x = 0; // [-12:0.1:12]
-// Move up as seen from this face
-bottom_text_y = 0; // [-12:0.1:12]
-// Turn anticlockwise as seen from this face
-bottom_text_rotation = 0; // [-180:1:180]
-// Print the text in a colour or cut it out
-bottom_text_style = "colour"; // [colour:Different colour, cutout:Cutout]
+
+// Wording and place
+Bottom_text_copies_top = false;
+
+// First line; leave both lines empty for no text
+
+// Blank for none
+Bottom_text = "";
+
+// Second line: below the first, or on the opposite side of the rim for curved text
+
+// Optional
+Bottom_text_line_2 = "";
+
+// Typeface
+BottomFont = "Roboto:style=Bold"; // font
+
+// Millimetres
+Bottom_text_height = 4; // [1.5:0.1:12]
+
+// Filament
+Bottom_text_colour = "#000000"; // color
+
+// Print or cut
+Bottom_text_finish = "colour"; // [colour:Coloured, cutout:Cut out]
+
 // Negative sinks the text into the face, positive raises it above the face
-bottom_text_depth = -0.6; // [-2:0.1:2]
-// Filament colour of the text
-bottom_text_color = "#000000"; // color
+
+// - sinks, + raises
+Bottom_text_depth = -0.6; // [-2:0.1:2]
+
+// Straight or curved
+Bottom_text_shape = "line"; // [line:Straight, arc_top:Curved along the top, arc_bottom:Curved along the bottom]
+
+// Space between letters; curved text estimates letter widths, so adjust this by eye
+
+// 1 is normal
+Bottom_letter_spacing = 1; // [0.6:0.05:2]
+
+// Millimetres
+Bottom_text_move_right = 0; // [-12:0.1:12]
+
+// Millimetres
+Bottom_text_move_up = 0; // [-12:0.1:12]
+
+// Degrees
+Bottom_text_turn = 0; // [-180:1:180]
+
+/* [Holes and pockets] */
+// Right through
+Centre_hole = "off"; // [off:None, circle:Circle, outline:Coin outline]
+
+// Circle only
+Centre_hole_diameter = 8; // [2:0.1:25]
+
+// Coin shape only
+Centre_hole_ring = 6; // [1.2:0.1:15]
+
+// A dip in the middle
+Pocket_faces = "off"; // [off:None, top:Top, bottom:Bottom, both:Both]
+
+// Round or coin shape
+Pocket_shape = "circle"; // [circle:Circle, outline:Coin outline]
+
+// Circle only
+Pocket_diameter = 15; // [4:0.1:30]
+
+// Coin shape only
+Pocket_rim = 2.5; // [1.2:0.1:12]
+
+// Millimetres
+Pocket_depth = 0.6; // [0.2:0.1:1.6]
+
+// Near the edge
+Keyring_hole = false;
+
+// Millimetres
+Keyring_hole_diameter = 4; // [2:0.1:8]
+
+// Millimetres
+Keyring_edge_width = 1.6; // [1.2:0.1:4]
+
+// 90 is the top
+Keyring_angle = 90; // [0:1:359]
+
+/* [Custom coin] */
+// Set Coin to custom
+Custom_shape = "round"; // [round:Round, polygon:Polygon, curve:Curve of constant width, svg:SVG outline]
+
+// Diameter: corner to corner for polygons, the constant width for curves, the longest side for SVG
+
+// At its widest
+Custom_diameter = 23.25; // [15:0.01:35]
+
+// Polygon only
+Custom_flat_to_flat = 23; // [15:0.01:35]
+
+// Number of sides; a curve of constant width needs an odd number
+
+// Curve: odd number
+Custom_sides = 12; // [3:1:20]
+
+// Millimetres
+Custom_thickness = 2.3; // [1:0.01:4]
+
+// Filled shapes
+Custom_outline_SVG = "default.svg";
+
+/* [Fine tuning] */
+// Non-round coins
+Corner_rounding = 0; // [0:0.1:8]
+
+// Clear rim kept around artwork and text
+
+// Around art and text
+Rim_margin = 1.5; // [0.6:0.1:5]
+
+// Width left between two colours that are both raised or both cut out, or that meet right through with either cut out; 0 lets raised or sunk colours meet
+
+// Millimetres
+Gap_between_colours = 0.8; // [0:0.1:2]
+
+// Millimetres
+Outline_width = 0.8; // [0.5:0.1:2]
+
+// Print coloured artwork and text at their set depth, with a thin groove around each shape (no effect right through the coin)
+
+// Adds a thin groove
+Keep_colour_depth = false;
 
 /* [Hidden] */
 $fn = 128;
@@ -326,32 +494,32 @@ NOTCH_RADIUS = 1.8;
 
 // A setting typed by hand must be one of the choices the customiser offers, or the coin would silently differ.
 CHOICES = [
-  ["custom_shape", custom_shape, ["round", "polygon", "curve", "svg"]],
-  ["hole_shape", hole_shape, ["off", "circle", "outline"]],
-  ["recess_faces", recess_faces, ["off", "top", "bottom", "both"]],
-  ["recess_shape", recess_shape, ["circle", "outline"]],
-  ["image_layout", image_layout, ["off", "top", "bottom", "both", "through"]],
-  ["top_source", top_source, ["png", "svg"]],
-  ["top_mode", top_mode, ["single", "bands", "relief", "layers", "files"]],
-  ["top_style", top_style, ["colour", "cutout"]],
-  ["top_style_2", top_style_2, ["colour", "cutout"]],
-  ["top_style_3", top_style_3, ["colour", "cutout"]],
-  ["bottom_source", bottom_source, ["same", "png", "svg"]],
-  ["bottom_mode", bottom_mode, ["single", "bands", "relief", "layers", "files"]],
-  ["bottom_style", bottom_style, ["colour", "cutout"]],
-  ["bottom_style_2", bottom_style_2, ["colour", "cutout"]],
-  ["bottom_style_3", bottom_style_3, ["colour", "cutout"]],
-  ["top_text_layout", top_text_layout, ["line", "arc_top", "arc_bottom"]],
-  ["top_text_style", top_text_style, ["colour", "cutout"]],
-  ["bottom_text_layout", bottom_text_layout, ["line", "arc_top", "arc_bottom"]],
-  ["bottom_text_style", bottom_text_style, ["colour", "cutout"]],
+  ["Custom_shape", Custom_shape, ["round", "polygon", "curve", "svg"]],
+  ["Centre_hole", Centre_hole, ["off", "circle", "outline"]],
+  ["Pocket_faces", Pocket_faces, ["off", "top", "bottom", "both"]],
+  ["Pocket_shape", Pocket_shape, ["circle", "outline"]],
+  ["Artwork_faces", Artwork_faces, ["off", "top", "bottom", "both", "through"]],
+  ["Top_file_type", Top_file_type, ["png", "svg"]],
+  ["Top_colours_from", Top_colours_from, ["single", "bands", "relief", "layers", "files"]],
+  ["Top_colour_1_finish", Top_colour_1_finish, ["colour", "cutout"]],
+  ["Top_colour_2_finish", Top_colour_2_finish, ["colour", "cutout"]],
+  ["Top_colour_3_finish", Top_colour_3_finish, ["colour", "cutout"]],
+  ["Bottom_file_type", Bottom_file_type, ["same", "png", "svg"]],
+  ["Bottom_colours_from", Bottom_colours_from, ["single", "bands", "relief", "layers", "files"]],
+  ["Bottom_colour_1_finish", Bottom_colour_1_finish, ["colour", "cutout"]],
+  ["Bottom_colour_2_finish", Bottom_colour_2_finish, ["colour", "cutout"]],
+  ["Bottom_colour_3_finish", Bottom_colour_3_finish, ["colour", "cutout"]],
+  ["Top_text_shape", Top_text_shape, ["line", "arc_top", "arc_bottom"]],
+  ["Top_text_finish", Top_text_finish, ["colour", "cutout"]],
+  ["Bottom_text_shape", Bottom_text_shape, ["line", "arc_top", "arc_bottom"]],
+  ["Bottom_text_finish", Bottom_text_finish, ["colour", "cutout"]],
 ];
 for (choice = CHOICES)
   assert(len([for (value = choice[2]) if (value == choice[1]) value]) == 1, str("unknown ", choice[0], ": ", choice[1]));
 
-CUSTOM = ["custom", custom_shape, custom_diameter, custom_across_flats, custom_sides, custom_thickness];
-MATCHES = [for (row = concat(PRESETS, [CUSTOM])) if (row[0] == coin) row];
-assert(len(MATCHES) == 1, str("unknown coin: ", coin));
+CUSTOM = ["custom", Custom_shape, Custom_diameter, Custom_flat_to_flat, Custom_sides, Custom_thickness];
+MATCHES = [for (row = concat(PRESETS, [CUSTOM])) if (row[0] == Coin) row];
+assert(len(MATCHES) == 1, str("unknown coin: ", Coin));
 SHAPE = MATCHES[0][1];
 DIAMETER = MATCHES[0][2];
 ACROSS_FLATS = MATCHES[0][3];
@@ -364,21 +532,21 @@ INRADIUS = SHAPE == "polygon" ? ACROSS_FLATS / 2
   : SHAPE == "notched" ? DIAMETER / 2 - NOTCH_DEPTH
   : DIAMETER / 2;
 
-KEYRING_CENTRE = INRADIUS - keyring_margin - keyring_diameter / 2;
+KEYRING_CENTRE = INRADIUS - Keyring_edge_width - Keyring_hole_diameter / 2;
 // A centre hole also has to leave a wall to the keyring hole.
-HOLE_LIMIT = keyring ? KEYRING_CENTRE - keyring_diameter / 2 - MIN_WALL : INRADIUS - MIN_WALL;
-HOLE_DIAMETER = max(0, min(hole_diameter, 2 * HOLE_LIMIT));
-HOLE_INSET = max(hole_inset, INRADIUS - HOLE_LIMIT);
+HOLE_LIMIT = Keyring_hole ? KEYRING_CENTRE - Keyring_hole_diameter / 2 - MIN_WALL : INRADIUS - MIN_WALL;
+HOLE_DIAMETER = max(0, min(Centre_hole_diameter, 2 * HOLE_LIMIT));
+HOLE_INSET = max(Centre_hole_ring, INRADIUS - HOLE_LIMIT);
 
 // Faces are numbered 0 (top) and 1 (bottom).
-THROUGH = image_layout == "through";
-function recessed(face) = recess_faces == "both" || recess_faces == (face == 0 ? "top" : "bottom");
-function pictured(face) = image_layout == "both" || image_layout == (face == 0 ? "top" : "bottom") || (THROUGH && face == 0);
+THROUGH = Artwork_faces == "through";
+function recessed(face) = Pocket_faces == "both" || Pocket_faces == (face == 0 ? "top" : "bottom");
+function pictured(face) = Artwork_faces == "both" || Artwork_faces == (face == 0 ? "top" : "bottom") || (THROUGH && face == 0);
 
 // The bottom may repeat the top's wording and placement while keeping its own style, depth and colour.
-function wording(face, top, bottom) = face == 0 || bottom_text_repeat ? top : bottom;
-function lines_of(face) = wording(face, [top_text, top_text_2], [bottom_text, bottom_text_2]);
-THROUGH_TEXT = top_text_through && (top_text != "" || top_text_2 != "");
+function wording(face, top, bottom) = face == 0 || Bottom_text_copies_top ? top : bottom;
+function lines_of(face) = wording(face, [Top_text, Top_text_line_2], [Bottom_text, Bottom_text_line_2]);
+THROUGH_TEXT = Top_text_right_through && (Top_text != "" || Top_text_line_2 != "");
 // Text that goes right through shows on both faces, so it replaces the bottom's own.
 function texted(face) = (lines_of(face)[0] != "" || lines_of(face)[1] != "") && !(THROUGH_TEXT && face == 1);
 
@@ -392,32 +560,32 @@ function sinks(face) = raised_slots(face) < slots_of(face);
 // Whether a slot stands above its face. Right through the coin there is nothing to stand on, so the sign is not used.
 function raised(face, slot) = !(slot == TEXT ? THROUGH_TEXT : THROUGH) && signed_depth(face, slot) > 0;
 function raised_slots(face) = len([for (slot = [0:slots_of(face) - 1]) if (raised(face, slot)) slot]);
-function outlined(face) = face == 0 ? top_outline : bottom_outline;
+function outlined(face) = face == 0 ? Top_outlines_only : Bottom_outlines_only;
 // Pockets, artwork and text share the thickness above a floor, split between the faces that use any of it.
 function takes_depth(face) = recessed(face) || marked(face);
 BUDGET = (THICKNESS - MIN_FLOOR) / max(1, (takes_depth(0) ? 1 : 0) + (takes_depth(1) ? 1 : 0));
 function recess_depth_of(face) =
-  recessed(face) ? min(recess_depth, BUDGET - (marked(face) ? MIN_LAYER : 0)) : 0;
+  recessed(face) ? min(Pocket_depth, BUDGET - (marked(face) ? MIN_LAYER : 0)) : 0;
 
 // The bottom may reuse the top's artwork and placement while keeping its own styles, depths and colours.
-function artwork(face, top, bottom) = face == 0 || bottom_source == "same" ? top : bottom;
-function source_of(face) = artwork(face, top_source, bottom_source);
-function mode_of(face) = artwork(face, top_mode, bottom_mode);
-function levels_of(face) = artwork(face, top_levels, bottom_levels);
+function artwork(face, top, bottom) = face == 0 || Bottom_file_type == "same" ? top : bottom;
+function source_of(face) = artwork(face, Top_file_type, Bottom_file_type);
+function mode_of(face) = artwork(face, Top_colours_from, Bottom_colours_from);
+function levels_of(face) = artwork(face, Top_shade_steps, Bottom_shade_steps);
 
 // A face's artwork is made of numbered slots, one shape each.
 function slots_of(face) =
-  mode_of(face) == "single" ? 1 : mode_of(face) == "relief" ? levels_of(face) : artwork(face, top_colours, bottom_colours);
+  mode_of(face) == "single" ? 1 : mode_of(face) == "relief" ? levels_of(face) : artwork(face, Top_colour_count, Bottom_colour_count);
 // Relief uses the first slot's style and colour at every step.
 function look(face, slot) = mode_of(face) == "relief" ? 0 : slot;
 function style_of(face, slot) =
-  slot == TEXT ? (face == 0 ? top_text_style : bottom_text_style) : (face == 0 ? [top_style, top_style_2, top_style_3] : [bottom_style, bottom_style_2, bottom_style_3])[look(face, slot)];
+  slot == TEXT ? (face == 0 ? Top_text_finish : Bottom_text_finish) : (face == 0 ? [Top_colour_1_finish, Top_colour_2_finish, Top_colour_3_finish] : [Bottom_colour_1_finish, Bottom_colour_2_finish, Bottom_colour_3_finish])[look(face, slot)];
 function colour_of(face, slot) =
-  slot == TEXT ? (face == 0 ? top_text_color : bottom_text_color) : (face == 0 ? [top_color, top_color_2, top_color_3] : [bottom_color, bottom_color_2, bottom_color_3])[look(face, slot)];
+  slot == TEXT ? (face == 0 ? Top_text_colour : Bottom_text_colour) : (face == 0 ? [Top_colour_1, Top_colour_2, Top_colour_3] : [Bottom_colour_1, Bottom_colour_2, Bottom_colour_3])[look(face, slot)];
 // The depth setting of a slot: negative goes into the face, positive rises above it.
 function signed_depth(face, slot) =
-  slot == TEXT ? (face == 0 ? top_text_depth : bottom_text_depth)
-  : (face == 0 ? [top_depth, top_depth_2, top_depth_3] : [bottom_depth, bottom_depth_2, bottom_depth_3])[look(face, slot)]
+  slot == TEXT ? (face == 0 ? Top_text_depth : Bottom_text_depth)
+  : (face == 0 ? [Top_colour_1_depth, Top_colour_2_depth, Top_colour_3_depth] : [Bottom_colour_1_depth, Bottom_colour_2_depth, Bottom_colour_3_depth])[look(face, slot)]
     * (mode_of(face) == "relief" ? (slot + 1) / levels_of(face) : 1);
 function wanted_depth(face, slot) = abs(signed_depth(face, slot));
 // How far a slot goes into its face, or rises from it: only what goes in is limited by the floor.
@@ -425,14 +593,14 @@ function image_depth_of(face, slot) =
   raised(face, slot) ? wanted_depth(face, slot) : min(wanted_depth(face, slot), BUDGET - recess_depth_of(face));
 
 function bands_of(face) =
-  artwork(face, [top_band_1, top_band_2, top_band_3], [bottom_band_1, bottom_band_2, bottom_band_3]);
+  artwork(face, [Top_colour_1_limit, Top_colour_2_limit, Top_colour_3_limit], [Bottom_colour_1_limit, Bottom_colour_2_limit, Bottom_colour_3_limit]);
 // Relief steps run from the widest, shallowest shape to the narrowest, deepest one.
 function threshold_of(face, slot) =
   mode_of(face) == "bands" ? bands_of(face)[slot]
   : mode_of(face) == "relief" ? 100 * (levels_of(face) - slot) / (levels_of(face) + 1)
-  : artwork(face, top_threshold, bottom_threshold);
+  : artwork(face, Top_threshold, Bottom_threshold);
 
-if (THROUGH_TEXT && (bottom_text != "" || bottom_text_2 != "" || bottom_text_repeat))
+if (THROUGH_TEXT && (Bottom_text != "" || Bottom_text_line_2 != "" || Bottom_text_copies_top))
   echo("The top text goes right through, so the bottom text is left out");
 for (face = [0, 1])
   if (texted(face) && !THROUGH_TEXT && image_depth_of(face, TEXT) < wanted_depth(face, TEXT))
@@ -451,12 +619,12 @@ for (face = [0, 1])
       "outlines cut right through the coin would leave the colours loose"
     );
     assert(
-      !THROUGH || slots_styled(face, "cutout") == 0 || colour_border >= MIN_CUT_WALL,
-      str("colour_border must be at least ", MIN_CUT_WALL, " mm when cutting right through")
+      !THROUGH || slots_styled(face, "cutout") == 0 || Gap_between_colours >= MIN_CUT_WALL,
+      str("Gap between colours must be at least ", MIN_CUT_WALL, " mm when cutting right through")
     );
     assert(
       mode_of(face) != "bands" || (bands_of(face)[0] < bands_of(face)[1] && bands_of(face)[1] < bands_of(face)[2]),
-      "band percentages must rise from colour 1 to colour 3"
+      "colour limits must rise from colour 1 to colour 3"
     );
   }
 
@@ -480,12 +648,12 @@ for (face = [0, 1]) {
     echo(str("Raised work makes the coin up to ", max(proud), " mm thicker on the ", face == 0 ? "top" : "bottom"));
 }
 
-if (hole_shape == "circle" && HOLE_DIAMETER < hole_diameter)
+if (Centre_hole == "circle" && HOLE_DIAMETER < Centre_hole_diameter)
   echo(str("Centre hole diameter reduced to ", HOLE_DIAMETER, " mm to keep a wall"));
-if (hole_shape == "outline" && HOLE_INSET > hole_inset)
+if (Centre_hole == "outline" && HOLE_INSET > Centre_hole_ring)
   echo(str("Centre hole ring widened to ", HOLE_INSET, " mm to clear the keyring hole"));
 for (face = [0, 1]) {
-  if (recessed(face) && recess_depth_of(face) < recess_depth)
+  if (recessed(face) && recess_depth_of(face) < Pocket_depth)
     echo(str("Recess depth reduced to ", recess_depth_of(face), " mm to keep a floor"));
   if (pictured(face) && !THROUGH)
     for (slot = [0:slots_of(face) - 1])
@@ -568,30 +736,30 @@ module sharp_outline() {
   else if (SHAPE == "notched") notched_outline(DIAMETER, SIDES);
   else
     fit_frame(DIAMETER) {
-      hull() import(outline_svg, center=true);
-      import(outline_svg, center=true);
+      hull() import(Custom_outline_SVG, center=true);
+      import(Custom_outline_SVG, center=true);
     }
 }
 
 module coin_outline() {
-  if (corner_rounding > 0 && SHAPE != "round") offset(r=corner_rounding) offset(delta=-corner_rounding) sharp_outline();
+  if (Corner_rounding > 0 && SHAPE != "round") offset(r=Corner_rounding) offset(delta=-Corner_rounding) sharp_outline();
   else sharp_outline();
 }
 
 // Everything that goes right through the coin.
 module hole_shapes() {
-  if (hole_shape == "circle") circle(d=HOLE_DIAMETER);
-  if (hole_shape == "outline") offset(delta=-HOLE_INSET) coin_outline();
-  if (keyring) rotate(keyring_angle) translate([KEYRING_CENTRE, 0]) circle(d=keyring_diameter);
+  if (Centre_hole == "circle") circle(d=HOLE_DIAMETER);
+  if (Centre_hole == "outline") offset(delta=-HOLE_INSET) coin_outline();
+  if (Keyring_hole) rotate(Keyring_angle) translate([KEYRING_CENTRE, 0]) circle(d=Keyring_hole_diameter);
 }
 
 module recess_shape_2d() {
-  if (recess_shape == "circle")
+  if (Pocket_shape == "circle")
     intersection() {
-      circle(d=recess_diameter);
+      circle(d=Pocket_diameter);
       offset(delta=-MIN_WALL) coin_outline();
     }
-  else offset(delta=-recess_inset) coin_outline();
+  else offset(delta=-Pocket_rim) coin_outline();
 }
 
 // The holes, reaching `beyond` past both faces.
@@ -626,11 +794,11 @@ module raw_art(face, slot) {
     // The slight growth joins pixels that touch only at a corner, which would not extrude into a printable solid.
     offset(delta=0.01)
       png_mask(
-        artwork(face, [top_png, top_png_2, top_png_3], [bottom_png, bottom_png_2, bottom_png_3])[file],
-        threshold_of(face, slot), artwork(face, top_invert, bottom_invert)
+        artwork(face, [Top_PNG, Top_colour_2_PNG, Top_colour_3_PNG], [Bottom_PNG, Bottom_colour_2_PNG, Bottom_colour_3_PNG])[file],
+        threshold_of(face, slot), artwork(face, Top_invert, Bottom_invert)
       );
   else {
-    svg = artwork(face, [top_svg, top_svg_2, top_svg_3], [bottom_svg, bottom_svg_2, bottom_svg_3])[file];
+    svg = artwork(face, [Top_SVG, Top_colour_2_SVG, Top_colour_3_SVG], [Bottom_SVG, Bottom_colour_2_SVG, Bottom_colour_3_SVG])[file];
     // Shapes that must stay registered keep their place on the page: centring each import would move them apart.
     if (mode_of(face) == "single") import(svg, center=true);
     else if (mode_of(face) == "layers") import(svg, layer=str("colour", slot + 1), center=false);
@@ -645,11 +813,11 @@ module drawn_hull(face)
 // A slot sized, placed and clipped to the rim, reading correctly when its face is towards the viewer. All of a face's
 // slots share one scale and one move to the middle, both taken from everything they draw together.
 module placed_art(face, slot) {
-  side = artwork(face, top_size, bottom_size) / 100 * 2 * (INRADIUS - image_margin);
+  side = artwork(face, Top_size, Bottom_size) / 100 * 2 * (INRADIUS - Rim_margin);
   intersection() {
-    offset(delta=-image_margin) coin_outline();
+    offset(delta=-Rim_margin) coin_outline();
     mirror([face, 0, 0])
-      translate([artwork(face, top_x, bottom_x), artwork(face, top_y, bottom_y)])
+      translate([artwork(face, Top_move_right, Bottom_move_right), artwork(face, Top_move_up, Bottom_move_up)])
         fit_frame(side) {
           centred_on() {
             drawn_hull(face);
@@ -665,39 +833,39 @@ module placed_art(face, slot) {
 
 // Letters spread evenly along the rim, upright to someone reading that part of it. `top` chooses the side.
 module arc_text(line, face, top) {
-  size = wording(face, top_text_size, bottom_text_size);
-  radius = INRADIUS - image_margin - size / 2;
+  size = wording(face, Top_text_height, Bottom_text_height);
+  radius = INRADIUS - Rim_margin - size / 2;
   // Degrees per letter height, measured at the inner edge of the letters, where they sit closest together.
-  step = size * ARC_FIT * wording(face, top_text_spacing, bottom_text_spacing) / (radius - size / 2) * 180 / PI;
+  step = size * ARC_FIT * wording(face, Top_letter_spacing, Bottom_letter_spacing) / (radius - size / 2) * 180 / PI;
   baseline = top ? radius - size / 2 : -(radius + size / 2);
   if (line != "")
     for (i = [0:len(line) - 1]) {
       along = line_width(line, i) + letter_width(line[i]) / 2 - line_width(line, len(line)) / 2;
       rotate((top ? -1 : 1) * along * step)
         translate([0, baseline])
-          text(line[i], size=size, font=wording(face, top_font, bottom_font), halign="center", valign="baseline");
+          text(line[i], size=size, font=wording(face, TopFont, BottomFont), halign="center", valign="baseline");
     }
 }
 
 module straight_text(face) {
-  size = wording(face, top_text_size, bottom_text_size);
+  size = wording(face, Top_text_height, Bottom_text_height);
   lines = [for (line = lines_of(face)) if (line != "") line];
   for (i = [0:len(lines) - 1])
     translate([0, ((len(lines) - 1) / 2 - i) * size * 1.4])
       text(
-        lines[i], size=size, font=wording(face, top_font, bottom_font), halign="center", valign="center",
-        spacing=wording(face, top_text_spacing, bottom_text_spacing)
+        lines[i], size=size, font=wording(face, TopFont, BottomFont), halign="center", valign="center",
+        spacing=wording(face, Top_letter_spacing, Bottom_letter_spacing)
       );
 }
 
 // A face's text, placed and clipped to the rim, reading correctly when its face is towards the viewer.
 module text_area(face) {
-  layout = wording(face, top_text_layout, bottom_text_layout);
+  layout = wording(face, Top_text_shape, Bottom_text_shape);
   intersection() {
-    offset(delta=-image_margin) coin_outline();
+    offset(delta=-Rim_margin) coin_outline();
     mirror([face, 0, 0])
-      translate([wording(face, top_text_x, bottom_text_x), wording(face, top_text_y, bottom_text_y)])
-        rotate(wording(face, top_text_rotation, bottom_text_rotation)) {
+      translate([wording(face, Top_text_move_right, Bottom_text_move_right), wording(face, Top_text_move_up, Bottom_text_move_up)])
+        rotate(wording(face, Top_text_turn, Bottom_text_turn)) {
           if (layout == "line") straight_text(face);
           else {
             arc_text(lines_of(face)[0], face, layout == "arc_top");
@@ -710,7 +878,7 @@ module text_area(face) {
 // Offsets that make this space are chamfered: mitred ones leave places on finely detailed outlines where it closes.
 // The space a shape needs around it. Only a coloured shape with a floor can keep its depth: one that goes right through would be left unattached.
 function space_around(face, slot) =
-  keep_colour_depth && style_of(face, slot) == "colour" && !raised(face, slot) && !(slot == TEXT ? THROUGH_TEXT : THROUGH)
+  Keep_colour_depth && style_of(face, slot) == "colour" && !raised(face, slot) && !(slot == TEXT ? THROUGH_TEXT : THROUGH)
     ? DEPTH_SPACE : GAP;
 // Two neighbouring colours keep a border of the coin between them when both are raised or both sunk as pockets, or when
 // they meet right through with either cut out. Outlines share the line along a boundary instead.
@@ -721,7 +889,7 @@ function walled(face, slot, other) =
     : (raised(face, slot) && raised(face, other)) || (style_of(face, slot) == "cutout" && style_of(face, other) == "cutout")
   );
 function space_between(face, slot, other_face, other_slot) =
-  walled(face, slot, other_slot) ? max(GAP, colour_border)
+  walled(face, slot, other_slot) ? max(GAP, Gap_between_colours)
   : max(space_around(face, slot), space_around(other_face, other_slot));
 
 module without_slivers() offset(delta=SLIVER, chamfer=true) offset(delta=-SLIVER, chamfer=true) children();
@@ -730,10 +898,10 @@ module without_slivers() offset(delta=SLIVER, chamfer=true) offset(delta=-SLIVER
 module slot_shape(face, slot) {
   if (outlined(face))
     intersection() {
-      offset(delta=-image_margin) coin_outline();
+      offset(delta=-Rim_margin) coin_outline();
       difference() {
-        offset(delta=outline_width / 2, chamfer=true) without_slivers() placed_art(face, slot);
-        offset(delta=-outline_width / 2, chamfer=true) without_slivers() placed_art(face, slot);
+        offset(delta=Outline_width / 2, chamfer=true) without_slivers() placed_art(face, slot);
+        offset(delta=-Outline_width / 2, chamfer=true) without_slivers() placed_art(face, slot);
       }
     }
   else placed_art(face, slot);
@@ -801,7 +969,7 @@ module image_solid(face, slot, cutter) {
   }
 }
 
-color(body_color) difference() {
+color(Coin_colour) difference() {
   linear_extrude(THICKNESS) coin_outline();
   voids();
   for (face = [0, 1], slot = marks_on(face))

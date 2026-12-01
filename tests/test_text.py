@@ -16,7 +16,7 @@ RED = "#FF0000"
 
 
 def lettered(model: Path, **defines: Value) -> Mesh:
-    return build(model, coin="eur_1", top_font=FONT, bottom_font=FONT, **defines)
+    return build(model, Coin="eur_1", TopFont=FONT, BottomFont=FONT, **defines)
 
 
 def points(mesh: Mesh, colour: str = INK) -> list[tuple[float, float, float]]:
@@ -29,7 +29,7 @@ def span(mesh: Mesh, axis: int, colour: str = INK) -> tuple[float, float]:
 
 
 def test_text_is_printed_in_its_colour_to_its_depth(model: Path) -> None:
-    mesh = lettered(model, top_text="II", top_text_size=6, top_text_depth=-0.4)
+    mesh = lettered(model, Top_text="II", Top_text_height=6, Top_text_depth=-0.4)
 
     assert len(coloured(mesh, INK)) == 2, "one shell per letter"
     assert span(mesh, 2) == pytest.approx((THICKNESS - 0.4, THICKNESS), abs=1e-3)
@@ -37,8 +37,8 @@ def test_text_is_printed_in_its_colour_to_its_depth(model: Path) -> None:
 
 
 def test_a_second_line_sits_below_the_first(model: Path) -> None:
-    one = lettered(model, top_text="HH", top_text_size=3)
-    two = lettered(model, top_text="HH", top_text_2="HH", top_text_size=3)
+    one = lettered(model, Top_text="HH", Top_text_height=3)
+    two = lettered(model, Top_text="HH", Top_text_line_2="HH", Top_text_height=3)
 
     assert volume_of(two, INK) == pytest.approx(2 * volume_of(one, INK), rel=0.01)
     assert span(two, 1)[1] - span(two, 1)[0] > 2 * (span(one, 1)[1] - span(one, 1)[0])
@@ -46,7 +46,7 @@ def test_a_second_line_sits_below_the_first(model: Path) -> None:
 
 @pytest.mark.parametrize(("layout", "side"), [("arc_top", 1), ("arc_bottom", -1)])
 def test_curved_text_follows_its_side_of_the_rim(model: Path, layout: str, side: int) -> None:
-    mesh = lettered(model, top_text="TROLLEY", top_text_layout=layout, top_text_size=2.5)
+    mesh = lettered(model, Top_text="TROLLEY", Top_text_shape=layout, Top_text_height=2.5)
 
     ys = [side * y for _, y, _ in points(mesh)]
     distances = [math.hypot(x, y) for x, y, _ in points(mesh)]
@@ -56,7 +56,9 @@ def test_curved_text_follows_its_side_of_the_rim(model: Path, layout: str, side:
 
 
 def test_curved_second_line_takes_the_opposite_side(model: Path) -> None:
-    mesh = lettered(model, top_text="UP", top_text_2="DOWN", top_text_layout="arc_top", top_text_size=2.5)
+    mesh = lettered(
+        model, Top_text="UP", Top_text_line_2="DOWN", Top_text_shape="arc_top", Top_text_height=2.5
+    )
 
     low, high = span(mesh, 1)
     assert low < -5 and high > 5
@@ -64,7 +66,12 @@ def test_curved_second_line_takes_the_opposite_side(model: Path) -> None:
 
 def test_bottom_text_is_mirrored_and_can_repeat_the_top(model: Path) -> None:
     mesh = lettered(
-        model, top_text="L", top_text_x=4, bottom_text_repeat=True, bottom_text_color=RED, top_text_size=5
+        model,
+        Top_text="L",
+        Top_text_move_right=4,
+        Bottom_text_copies_top=True,
+        Bottom_text_colour=RED,
+        Top_text_height=5,
     )
 
     assert span(mesh, 0, RED) == pytest.approx(tuple(-v for v in reversed(span(mesh, 0))), abs=1e-3)
@@ -73,7 +80,9 @@ def test_bottom_text_is_mirrored_and_can_repeat_the_top(model: Path) -> None:
 
 @pytest.mark.parametrize("style", ["colour", "cutout"])
 def test_text_can_go_right_through(model: Path, style: str) -> None:
-    mesh = lettered(model, top_text="I", top_text_size=8, top_text_through=True, top_text_style=style)
+    mesh = lettered(
+        model, Top_text="I", Top_text_height=8, Top_text_right_through=True, Top_text_finish=style
+    )
 
     assert mesh.volume() < COIN
     if style == "colour":
@@ -87,15 +96,15 @@ def test_text_can_go_right_through(model: Path, style: str) -> None:
 def test_text_lies_on_top_of_artwork(model: Path, layout: str) -> None:
     png(model, (20, 20, 79, 79))
 
-    art_only = lettered(model, image_layout=layout, top_color=RED)
-    both = lettered(model, image_layout=layout, top_color=RED, top_text="H", top_text_size=6)
+    art_only = lettered(model, Artwork_faces=layout, Top_colour_1=RED)
+    both = lettered(model, Artwork_faces=layout, Top_colour_1=RED, Top_text="H", Top_text_height=6)
 
     assert volume_of(both, INK) > 0
     assert volume_of(both, RED) < volume_of(art_only, RED) - 0.9 * volume_of(both, INK)
 
 
 def test_holes_win_over_text(model: Path) -> None:
-    mesh = lettered(model, top_text="HHHH", hole_shape="circle", hole_diameter=8)
+    mesh = lettered(model, Top_text="HHHH", Centre_hole="circle", Centre_hole_diameter=8)
 
     assert min(math.hypot(x, y) for x, y, _ in points(mesh)) >= 4 - 1e-3
 
@@ -103,6 +112,6 @@ def test_holes_win_over_text(model: Path) -> None:
 @pytest.mark.parametrize("layout", ["arc_top", "arc_bottom"])
 @pytest.mark.parametrize(("word", "size"), [("TROLLEY", 2.5), ("TROLLEY", 3.5), ("MWMW", 3)])
 def test_curved_letters_do_not_run_into_each_other(model: Path, layout: str, word: str, size: float) -> None:
-    mesh = lettered(model, top_text=word, top_text_layout=layout, top_text_size=size)
+    mesh = lettered(model, Top_text=word, Top_text_shape=layout, Top_text_height=size)
 
     assert len(coloured(mesh, INK)) == len(word), "letters that touch merge into one piece"
