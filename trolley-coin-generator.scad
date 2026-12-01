@@ -58,6 +58,8 @@ keyring_angle = 90; // [0:1:359]
 image_layout = "off"; // [off:None, top:Top, bottom:Bottom, both:Both faces, through:All the way through]
 // Clear rim kept around artwork and text
 image_margin = 1.5; // [0.6:0.1:5]
+// Right through the coin: width of the wall left where two colours meet and either is cut out
+cut_wall = 0.8; // [0.5:0.1:2]
 // Print coloured artwork and text at their set depth, with a thin groove around each shape (no effect right through the coin)
 keep_colour_depth = false;
 
@@ -244,6 +246,8 @@ BEYOND_ART = 100000;
 // The least material left under pockets and between a hole and any edge.
 MIN_FLOOR = 0.4;
 MIN_WALL = 1.2;
+// The narrowest wall between two cuts right through the coin that is allowed, a little over one 0.4 mm nozzle line.
+MIN_CUT_WALL = 0.5;
 // The thinnest coloured or cut layer.
 MIN_LAYER = 0.2;
 // The slot number that stands for a face's text, which wins over its artwork.
@@ -381,8 +385,7 @@ function recess_depth_of(face) =
 // The bottom may reuse the top's artwork and placement while keeping its own styles, depths and colours.
 function artwork(face, top, bottom) = face == 0 || bottom_source == "same" ? top : bottom;
 function source_of(face) = artwork(face, top_source, bottom_source);
-// Right through the coin there is a single shape.
-function mode_of(face) = THROUGH ? "single" : artwork(face, top_mode, bottom_mode);
+function mode_of(face) = artwork(face, top_mode, bottom_mode);
 function levels_of(face) = artwork(face, top_levels, bottom_levels);
 
 // A face's artwork is made of numbered slots, one shape each.
@@ -421,6 +424,8 @@ for (face = [0, 1])
       "brightness bands and depth by shade need a PNG"
     );
     assert(source_of(face) == "svg" || mode_of(face) != "layers", "layers need an SVG");
+    assert(!THROUGH || mode_of(face) != "relief", "depth by shade cannot go right through the coin");
+    assert(!THROUGH || cut_wall >= MIN_CUT_WALL, str("cut_wall must be at least ", MIN_CUT_WALL, " mm"));
     assert(
       mode_of(face) != "bands" || (bands_of(face)[0] < bands_of(face)[1] && bands_of(face)[1] < bands_of(face)[2]),
       "band percentages must rise from colour 1 to colour 3"
@@ -654,7 +659,11 @@ module text_area(face) {
 // The space a shape needs around it. Only a coloured shape with a floor can keep its depth: one that goes right through would be left unattached.
 function space_around(face, slot) =
   keep_colour_depth && style_of(face, slot) == "colour" && !(slot == TEXT ? THROUGH_TEXT : THROUGH) ? DEPTH_SPACE : GAP;
-function space_between(face, slot, other_face, other_slot) = max(space_around(face, slot), space_around(other_face, other_slot));
+// Two colours that meet right through the coin, either of them cut out, keep a wall of the coin between them.
+function walled(face, slot, other) =
+  THROUGH && slot != TEXT && other != TEXT && (style_of(face, slot) == "cutout" || style_of(face, other) == "cutout");
+function space_between(face, slot, other_face, other_slot) =
+  walled(face, slot, other_slot) ? cut_wall : max(space_around(face, slot), space_around(other_face, other_slot));
 
 // A slot's own area. Where colours overlap the lower number wins, with a space so their inlays stay separate. Relief
 // steps are nested on purpose and share one colour.
