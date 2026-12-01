@@ -18,6 +18,7 @@ Behaviour that the local tests cannot show. Details of what has been seen are in
 - [x] Depth by shade generates.
 - [x] A downloaded 3MF slices in Bambu Studio with each coloured shape in its filament.
 - [x] With **Keep colour depth** on, coloured shapes keep their depth when sliced. With it off they do not: the slicer's paint depth settings decide it.
+- [ ] Several colours cut right through come out as separate holes.
 - [ ] Artwork that goes right through is coloured all the way. **It is not: only the layers near each face are.**
 - [x] An SVG uploads.
 - [x] An SVG with layers named `colour1` and `colour2` gives two registered colours.
@@ -34,7 +35,7 @@ Make a trolley (cart) token that fits your coin slot. Pick a real coin or enter 
 
 1. Choose your coin under **Coin**.
 2. Optionally add holes under **Centre hole**, **Centre recess** and **Keyring hole**.
-3. For artwork, choose the faces under **Images**, then under **Top image** choose PNG or SVG as the kind of file and upload it. For several colours also choose how the artwork becomes shapes; separate SVG files need the same page size. Upload a file for every face and colour you choose: an empty upload slot puts MakerWorld's sample logo on the coin.
+3. For artwork, choose the faces under **Images**, then under **Top image** choose PNG or SVG as the kind of file and upload it. For several colours also choose how the artwork becomes shapes; separate SVG files need the same page size. To cut each colour through as its own hole, choose **All the way through** and the cutout style for each colour. Upload a file for every face and colour you choose: an empty upload slot puts MakerWorld's sample logo on the coin.
 4. For text, type it under **Top text** or **Bottom text**.
 5. Generate, download and print.
 

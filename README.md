@@ -75,6 +75,12 @@ Set `top_mode`, then give each colour its own `top_style`, `top_depth` and `top_
 | `"files"` with PNG | `top_png`, `top_png_2`, `top_png_3`, all the same pixel size | |
 | `"files"` with SVG | `top_svg`, `top_svg_2`, `top_svg_3`, all with the same page size | |
 
+### A hole for each colour
+
+With `image_layout` set to `"through"`, give each colour the `"cutout"` style to cut it right through as its own hole. `cut_wall` (0.8 mm unless changed) of coin is left where two colours meet; it is taken from the higher-numbered colour, so the outer edge keeps its drawn shape. Use `top_mode` `"bands"` for a PNG, with `top_band_1` to `top_band_3` set so that each of your colours falls below its own limit and the background above the last, or `"layers"` or `"files"` for an SVG. Colours are told apart by brightness, and an SVG's fill colours are not read.
+
+A colour completely surrounded by another comes loose, as does any part of the coin that a hole surrounds.
+
 ### Text
 
 `top_text` and `top_text_2` hold the lines; `top_text_layout` is `"line"`, `"arc_top"` or `"arc_bottom"`.
