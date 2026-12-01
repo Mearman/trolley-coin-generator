@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 from artwork import BODY, INK, coloured
-from openscad_testkit import Mesh, Value
+from openscad_testkit import Mesh, Segment, Value, loops, narrowest_distance
 from PIL import Image, ImageDraw
-from test_colour_depth import Point, Segment, narrowest_between, section, space
+from test_colour_depth import section_of, space
 from test_colours import BLUE, RED, layered_svg
 from test_cutouts import THICKNESS
 from test_images import SIDE, on
@@ -39,35 +39,13 @@ def chevron(model: Path) -> None:
     image.resize((side, side), Image.Resampling.BOX).save(model.with_name("default.png"))
 
 
-def loops(mesh: Mesh, z: float) -> list[list[Segment]]:
-    """The closed outlines of the coin's own material where it crosses the height `z`, largest first."""
-    segments = section(mesh, BODY, z)
-    key: dict[Segment, tuple[Point, Point]] = {
-        s: ((round(s[0][0], 4), round(s[0][1], 4)), (round(s[1][0], 4), round(s[1][1], 4))) for s in segments
-    }
-    root: dict[Point, Point] = {}
-
-    def find(point: Point) -> Point:
-        while root.setdefault(point, point) != point:
-            root[point] = root[root[point]]
-            point = root[point]
-        return point
-
-    for a, b in key.values():
-        root[find(b)] = find(a)
-    found: dict[Point, list[Segment]] = {}
-    for segment, (a, _) in key.items():
-        found.setdefault(find(a), []).append(segment)
-
-    def width(loop: list[Segment]) -> float:
-        xs = [x for segment in loop for x, _ in segment]
-        return max(xs) - min(xs)
-
-    return sorted(found.values(), key=width, reverse=True)
+def outlines(mesh: Mesh, z: float) -> list[list[Segment]]:
+    """The closed outlines of the coin's own material where it crosses the height `z`, widest first."""
+    return loops(section_of(mesh, BODY, z))
 
 
 def narrowest(holes: list[list[Segment]]) -> float:
-    return min(narrowest_between(a, b) for i, a in enumerate(holes) for b in holes[i + 1 :])
+    return min(narrowest_distance(a, b) for i, a in enumerate(holes) for b in holes[i + 1 :])
 
 
 @pytest.mark.parametrize("wall", [0.8, 1.4])
@@ -76,7 +54,7 @@ def test_each_colour_is_its_own_hole_with_a_wall_between(model: Path, wall: floa
 
     mesh = on(model, "through", colour_border=wall, **BANDS, **CUT)
 
-    outline, *holes = loops(mesh, MIDDLE)
+    outline, *holes = outlines(mesh, MIDDLE)
     assert len(holes) == 3
     assert len(coloured(mesh, BODY)) == 1
     assert narrowest(holes) == pytest.approx(wall, abs=0.04)
@@ -87,7 +65,7 @@ def test_walls_come_out_of_the_colours_not_the_outer_edge(model: Path) -> None:
 
     mesh = on(model, "through", **BANDS, **CUT)
 
-    points = [end for hole in loops(mesh, MIDDLE)[1:] for segment in hole for end in segment]
+    points = [end for hole in outlines(mesh, MIDDLE)[1:] for segment in hole for end in segment]
     xs, ys = [x for x, _ in points], [y for _, y in points]
     # The artwork is 128 pixels across once saved, and a softened edge moves by about one on each side.
     # Taking the wall from the outer edge would lose several times as much.
@@ -99,7 +77,7 @@ def test_named_svg_layers_are_cut_with_a_wall(model: Path) -> None:
 
     mesh = on(model, "through", top_source="svg", top_mode="layers", **CUT)
 
-    holes = loops(mesh, MIDDLE)[1:]
+    holes = outlines(mesh, MIDDLE)[1:]
     assert len(holes) == 2
     assert narrowest(holes) == pytest.approx(0.8, abs=0.01)
 
@@ -112,7 +90,7 @@ def test_one_file_per_colour_is_cut_with_a_wall(model: Path) -> None:
 
     mesh = on(model, "through", top_mode="files", top_png_2="second.png", **CUT)
 
-    holes = loops(mesh, MIDDLE)[1:]
+    holes = outlines(mesh, MIDDLE)[1:]
     assert len(holes) == 2
     assert narrowest(holes) == pytest.approx(0.8, abs=0.04)
 
@@ -124,7 +102,7 @@ def test_a_wall_separates_a_hole_from_a_colour(model: Path) -> None:
 
     assert coloured(mesh, RED) and not coloured(mesh, INK)
     # The two colours share one opening in the coin, held apart from the hole by the wall.
-    holes = loops(mesh, MIDDLE)[1:]
+    holes = outlines(mesh, MIDDLE)[1:]
     assert len(holes) == 2
     assert narrowest(holes) == pytest.approx(0.8, abs=0.04)
     assert space(mesh, RED, BLUE, MIDDLE) < 0.005
@@ -135,7 +113,7 @@ def test_colours_that_go_right_through_stay_joined(model: Path) -> None:
 
     mesh = on(model, "through", **BANDS)
 
-    assert len(loops(mesh, MIDDLE)[1:]) == 1
+    assert len(outlines(mesh, MIDDLE)[1:]) == 1
     assert space(mesh, INK, RED, MIDDLE) < 0.005
     assert space(mesh, RED, BLUE, MIDDLE) < 0.005
 
