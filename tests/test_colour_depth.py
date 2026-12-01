@@ -44,20 +44,43 @@ def to_segment(point: Point, segment: Segment) -> float:
     return float(((px - ax - along * dx) ** 2 + (py - ay - along * dy) ** 2) ** 0.5)
 
 
+# Side of the squares outline segments are filed under, wider than any space the model leaves between colours.
+CELL = 2.0
+
+
+def narrowest_between(first: list[Segment], second: list[Segment]) -> float:
+    """The narrowest distance between two sets of outline segments that do not cross, so that ends suffice."""
+    best = float("inf")
+    for ends, others in ((first, second), (second, first)):
+        cells: dict[tuple[int, int], list[Segment]] = {}
+        for segment in others:
+            (ax, ay), (bx, by) = segment
+            for column in range(int(min(ax, bx) // CELL), int(max(ax, bx) // CELL) + 1):
+                for row in range(int(min(ay, by) // CELL), int(max(ay, by) // CELL) + 1):
+                    cells.setdefault((column, row), []).append(segment)
+        for segment in ends:
+            for end in segment:
+                column, row = int(end[0] // CELL), int(end[1] // CELL)
+                for near in ((column + i, row + j) for i in (-1, 0, 1) for j in (-1, 0, 1)):
+                    for other in cells.get(near, []):
+                        best = min(best, to_segment(end, other))
+    # Anything closer than a cell is in a neighbouring one; farther apart, every pair has to be compared.
+    if best <= CELL:
+        return best
+    return min(
+        to_segment(end, other)
+        for ends, others in ((first, second), (second, first))
+        for segment in ends
+        for end in segment
+        for other in others
+    )
+
+
 def space(mesh: Mesh, first: str, second: str, z: float) -> float:
-    """The narrowest distance between two colours at one height. Outlines do not cross, so ends suffice."""
+    """The narrowest distance between two colours at one height."""
     a, b = section(mesh, first, z), section(mesh, second, z)
     assert a and b, f"nothing of {first} or {second} at height {z}"
-    return min(
-        min(
-            to_segment(end, other)
-            for ones, others in ((a, b), (b, a))
-            for one in ones
-            for end in one
-            for other in others
-        ),
-        float("inf"),
-    )
+    return narrowest_between(a, b)
 
 
 Scene = Callable[[Path], tuple[str, dict[str, Value], list[tuple[str, str]], float]]
