@@ -4,7 +4,7 @@ import math
 from pathlib import Path
 
 import pytest
-from openscad import Value
+from openscad_testkit import Value
 from test_outlines import build, size
 
 # A 1 euro coin: 23.25 across, 2.33 thick.

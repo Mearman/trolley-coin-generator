@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from openscad import Mesh
+from openscad_testkit import Mesh
 from PIL import Image, ImageDraw
 
 BODY = "#C0C0C0"

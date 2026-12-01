@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from conftest import MODEL
-from openscad import render
+from openscad_testkit import render
 
 # Every setting the customiser offers as a list of named choices.
 CHOICES = re.findall(r'^(\w+) = "\w+"; // \[\w+:', MODEL.read_text(), re.M)

@@ -5,10 +5,19 @@ description = "Tests for the trolley coin OpenSCAD model"
 requires-python = ">=3.12"
 
 [dependency-groups]
-dev = ["mypy", "pillow", "pytest", "ruff"]
+dev = [
+    "mypy",
+    "openscad-testkit",
+    "pillow",
+    "pytest",
+    "ruff",
+]
 
 [tool.uv]
 package = false
+
+[tool.uv.sources]
+openscad-testkit = { git = "https://github.com/Mearman/openscad-testkit" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

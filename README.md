@@ -96,7 +96,7 @@ It has no effect on colour that goes right through, which would come loose: that
 
 ## Development
 
-Tests need [uv](https://docs.astral.sh/uv/getting-started/installation/) and Docker; they render with the pinned engine named in [`tests/openscad.py`](tests/openscad.py).
+Tests need [uv](https://docs.astral.sh/uv/getting-started/installation/) and Docker; they render with the engine pinned by [openscad-testkit](https://github.com/Mearman/openscad-testkit).
 
 ```bash
 uv sync

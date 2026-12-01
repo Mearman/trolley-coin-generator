@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from openscad import read_3mf, render
+from openscad_testkit import read_3mf, render
 from PIL import Image, ImageDraw
 
 

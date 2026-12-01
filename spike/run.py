@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "tests"))
 
-from openscad import Mesh, Value, read_3mf, render  # noqa: E402
+from openscad_testkit import Mesh, Value, read_3mf, render  # noqa: E402
 
 HERE = Path(__file__).parent
 WORK = HERE.parent / "build" / "spike"

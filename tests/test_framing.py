@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from artwork import BODY, INK, coloured, png
-from openscad import Mesh, Value
+from openscad_testkit import Mesh, Value
 from PIL import Image, ImageDraw
 from test_colours import BLUE, RED, layered_svg
 from test_images import COIN, SIDE, on
