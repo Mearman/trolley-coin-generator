@@ -79,3 +79,16 @@ def test_every_label_reads_as_words() -> None:
 def test_no_section_repeats_its_settings_in_every_other() -> None:
     # The customiser copies the settings of a section called Global into all the others.
     assert "/* [Global] */" not in PANEL
+
+
+def test_documents_name_only_settings_the_model_has() -> None:
+    names = {name for name, _, _ in settings()}
+    prefixes = "|".join(sorted({name.split("_")[0] for name in names if "_" in name}))
+    documents = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md")), ROOT / "spike" / "RESULTS.md"]
+    for document in documents:
+        text = document.read_text()
+        used = re.findall(r"-D '(\w+)=", text) + re.findall(
+            rf"`((?:{prefixes})_\w+|\w+Font)(?:=[^`]*)?`", text
+        )
+        # The usage line names the form of the option, not a setting.
+        assert set(used) - {"name"} <= names, (document.name, set(used) - names)
