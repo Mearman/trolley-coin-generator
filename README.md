@@ -44,8 +44,9 @@ Put PNG or SVG files beside the model. Settings are the same in the Customizer a
 | `image_layout` | Which faces carry artwork: `"off"` (the default), `"top"`, `"bottom"`, `"both"` or `"through"` |
 | `top_source` | `"png"` (the default) or `"svg"`; it must be set to `"svg"` for an SVG |
 | `top_png`, `top_svg` | File names, `default.png` and `default.svg` unless changed |
-| `top_style` | `"colour"` (the default) or `"cutout"` |
-| `top_depth`, `top_color` | Depth in millimetres and filament colour |
+| `top_style` | `"colour"` (the default), `"cutout"` or `"raised"` |
+| `top_depth`, `top_color` | Depth (or height, when raised) in millimetres, and filament colour |
+| `top_outline` | Draw a line of `outline_width` round each colour instead of filling it |
 | `top_size`, `top_x`, `top_y` | Size and position |
 | `top_threshold`, `top_invert` | PNG only: how dark a pixel must be to count, or use the light pixels instead |
 | `bottom_source` | `"same"` (the default) reuses the top artwork on the bottom, keeping the bottom's own style, depth and colour |
@@ -77,9 +78,18 @@ Set `top_mode`, then give each colour its own `top_style`, `top_depth` and `top_
 
 ### A hole for each colour
 
-With `image_layout` set to `"through"`, give each colour the `"cutout"` style to cut it right through as its own hole. `cut_wall` (0.8 mm unless changed) of coin is left where two colours meet; it is taken from the higher-numbered colour, so the outer edge keeps its drawn shape. Use `top_mode` `"bands"` for a PNG, with `top_band_1` to `top_band_3` set so that each of your colours falls below its own limit and the background above the last, or `"layers"` or `"files"` for an SVG. Colours are told apart by brightness, and an SVG's fill colours are not read.
+With `image_layout` set to `"through"`, give each colour the `"cutout"` style to cut it right through as its own hole. `colour_border` (0.8 mm unless changed) of coin is left where two colours meet; it is taken from the higher-numbered colour, so the outer edge keeps its drawn shape. Use `top_mode` `"bands"` for a PNG, with `top_band_1` to `top_band_3` set so that each of your colours falls below its own limit and the background above the last, or `"layers"` or `"files"` for an SVG. Colours are told apart by brightness, and an SVG's fill colours are not read.
 
 A colour completely surrounded by another comes loose, as does any part of the coin that a hole surrounds.
+
+### Raised artwork and outlines
+
+Each colour can be a flush inlay (`"colour"`), a pocket (`"cutout"`) or raised above the face (`"raised"`), on one face or both, and `top_outline` turns each colour's area into a line round it.
+
+- Two neighbouring colours that are both raised, or both cut out, keep `colour_border` of the coin between them so that each reads as its own piece. Set it to `0` to let them meet.
+- Outlines share the line along a boundary. They can be inlaid, sunk as grooves or raised, but not cut right through, which would free the colours.
+- Raised artwork adds to the coin's thickness, so check that it still fits your trolley. A recess at least as deep as the artwork is high keeps the artwork below the rim.
+- On the bottom face, raised artwork would be the only part touching the print bed. Use a recess or sink the bottom artwork instead.
 
 ### Text
 
