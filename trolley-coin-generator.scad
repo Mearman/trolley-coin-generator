@@ -635,7 +635,7 @@ function marks_on(face) =
 for (face = [0, 1], slot = marks_on(face)) {
   if (!(slot == TEXT ? THROUGH_TEXT : THROUGH)) {
     assert(signed_depth(face, slot) != 0, "a depth cannot be 0: use a negative one to go in, a positive one to rise");
-    assert(!(style_of(face, slot) == "cutout" && raised(face, slot)), "a cutout goes into the face: give it a negative depth");
+    assert(!(style_of(face, slot) == "cutout" && raised(face, slot)), "a cut out goes into the face: give it a negative depth");
   }
 }
 for (face = [0, 1]) {
@@ -654,11 +654,11 @@ if (Centre_hole == "outline" && HOLE_INSET > Centre_hole_ring)
   echo(str("Centre hole ring widened to ", HOLE_INSET, " mm to clear the keyring hole"));
 for (face = [0, 1]) {
   if (recessed(face) && recess_depth_of(face) < Pocket_depth)
-    echo(str("Recess depth reduced to ", recess_depth_of(face), " mm to keep a floor"));
+    echo(str("Pocket depth reduced to ", recess_depth_of(face), " mm to keep a floor"));
   if (pictured(face) && !THROUGH)
     for (slot = [0:slots_of(face) - 1])
       if (image_depth_of(face, slot) < wanted_depth(face, slot))
-        echo(str("Image depth reduced to ", image_depth_of(face, slot), " mm to keep a floor"));
+        echo(str("Artwork depth reduced to ", image_depth_of(face, slot), " mm to keep a floor"));
 }
 
 // A regular polygon cut back to a circle, with a flat edge at the top.

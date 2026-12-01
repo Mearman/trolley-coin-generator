@@ -9,7 +9,7 @@ ROOT = MODEL.parent
 SOURCE = MODEL.read_text()
 # MakerWorld labels each setting with its name, underscores as spaces, and shows the comment directly above.
 PANEL = SOURCE.split("/* [Hidden] */", 1)[0]
-# Label and description characters that fit on one panel line; more squeezes the label into a narrow column.
+# Label and description characters allowed, kept below the longest pair seen to stay on one line of the panel.
 PANEL_LINE = 44
 
 
