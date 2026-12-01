@@ -11,9 +11,15 @@ A customisable shopping trolley (cart) coin, written in OpenSCAD for MakerWorld'
 
 ## Use it
 
+### On MakerWorld
+
+You need a signed-in [MakerWorld](https://makerworld.com) account. Download [`trolley-coin-generator.scad`](trolley-coin-generator.scad), open [Parametric Model Maker](https://makerworld.com/en/makerlab/parametricModelMaker), choose **Open SCAD File** (under **Creator Portal**) and pick the file. Change the settings, press **Generate**, then **Download**.
+
+The rest of this section runs the model on your own computer.
+
 ### Prerequisites
 
-Either a current [OpenSCAD development snapshot](https://openscad.org/downloads.html#snapshots), or [Docker](https://docs.docker.com/get-started/get-docker/), installed and running.
+[Git](https://git-scm.com/downloads), and either a current [OpenSCAD development snapshot](https://openscad.org/downloads.html#snapshots) or [Docker](https://docs.docker.com/get-started/get-docker/), installed and running.
 
 ### Install
 
@@ -24,20 +30,31 @@ cd trolley-coin-generator
 
 ### A first coin
 
-With Docker, from the repository folder:
+With Docker, from the repository folder. The commands are for a POSIX shell (macOS, Linux or WSL), and the first run downloads the engine image.
 
 ```bash
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/work" -w /work openscad/openscad:dev.2025-09-22 \
   openscad --backend Manifold -o coin.3mf -D 'Coin="eur_1"' -D 'Top_text="HELLO"' -D 'TopFont="DejaVu Sans:style=Bold"' trolley-coin-generator.scad
 ```
 
-This writes `coin.3mf`, a 1 euro sized coin with `HELLO` in a second colour. The engine in this image has only the DejaVu fonts.
+This writes `coin.3mf`, a 1 euro sized coin with `HELLO` in a second colour. `Coin` takes a code from the Preset column of [sizes and sources](docs/coin-sources.md), or `custom`. The engine in this image has only the DejaVu fonts, so name one for each face that carries text (`TopFont`, `BottomFont`).
 
-With the OpenSCAD application, open `trolley-coin-generator.scad`, show the Customizer from the Window menu, choose your options, render and export a 3MF.
+With the OpenSCAD application, open `trolley-coin-generator.scad`, show the Customizer from the Window menu, choose **Euro 1** as the coin and type `HELLO` as the top text, then render and export a 3MF.
+
+### Settings
+
+Every setting is declared at the top of [`trolley-coin-generator.scad`](trolley-coin-generator.scad), grouped as in the panel, with its default and the choices or `[min:step:max]` range it accepts. Settings are the same in the Customizer and on the command line, where each is a `-D 'name=value'` option: lengths are millimetres, switches `true` or `false`, and colours and text are quoted, as in `-D 'Coin_colour="#FF8800"'`. MakerWorld shows each name with spaces for underscores, so `Top_colour_1_depth` is **Top colour 1 depth**.
+
+| For | Set |
+|---|---|
+| Your own coin | `Coin="custom"`, `Custom_shape` (`"round"`, `"polygon"`, `"curve"` or `"svg"`), `Custom_diameter`, `Custom_thickness`, and `Custom_sides`, `Custom_flat_to_flat` or `Custom_outline_SVG` for the shapes that use them |
+| A centre hole | `Centre_hole` (`"circle"` or `"outline"`), with `Centre_hole_diameter` or `Centre_hole_ring` |
+| A pocket | `Pocket_faces` (`"top"`, `"bottom"` or `"both"`), `Pocket_shape`, `Pocket_depth`, with `Pocket_diameter` or `Pocket_rim` |
+| A keyring hole | `Keyring_hole=true`, `Keyring_hole_diameter`, `Keyring_edge_width`, `Keyring_angle` |
 
 ### Artwork
 
-Put PNG or SVG files beside the model. Settings are the same in the Customizer and on the command line, where each is a `-D 'name=value'` option. MakerWorld shows each name with spaces for underscores, so `Top_colour_1_depth` is **Top colour 1 depth**. The bottom face has the same settings with `Bottom` in place of `Top`.
+Put PNG or SVG files beside the model. The bottom face has the same settings with `Bottom` in place of `Top`.
 
 | Setting | Meaning |
 |---|---|
@@ -48,18 +65,19 @@ Put PNG or SVG files beside the model. Settings are the same in the Customizer a
 | `Top_colour_1_depth` | Millimetres: negative (-0.6 unless changed) goes into the face, positive rises above it |
 | `Top_colour_1` | Filament colour |
 | `Top_outlines_only` | Draw a line of `Outline_width` round each colour instead of filling it |
-| `Top_size`, `Top_move_right`, `Top_move_up` | Size and position |
-| `Top_threshold`, `Top_invert` | PNG only: how dark a pixel must be to count, or use the light pixels instead |
+| `Top_size`, `Top_move_right`, `Top_move_up` | Size as a percentage of the space inside the rim, and position in millimetres |
+| `Top_threshold`, `Top_invert` | PNG only: how dark a pixel must be to count, as a percentage (50 unless changed), or use the light pixels instead |
 | `Bottom_file_type` | `"same"` (the default) reuses the top artwork on the bottom, keeping the bottom's own finish, depth and colour |
 
-One PNG on the top, from the repository folder with your file saved as `default.png`:
+A sample star on the top, from the repository folder:
 
 ```bash
+cp examples/star.svg default.svg
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/work" -w /work openscad/openscad:dev.2025-09-22 \
-  openscad --backend Manifold -o coin.3mf -D 'Artwork_faces="top"' trolley-coin-generator.scad
+  openscad --backend Manifold -o star.3mf -D 'Artwork_faces="top"' -D 'Top_file_type="svg"' trolley-coin-generator.scad
 ```
 
-For an SVG saved as `default.svg`, add `-D 'Top_file_type="svg"'`. Check the output for `WARNING` lines: a missing file gives a warning and a plain coin.
+For your own PNG, save it as `default.png` and leave out `Top_file_type`. Check the output for `WARNING` lines: a missing file gives a warning and a plain coin.
 
 - PNG: dark shapes on a white background. Transparency is ignored, so flatten onto white first. An image needs both darker and lighter pixels than the threshold, or nothing is selected.
 - SVG: filled shapes (convert strokes to paths). Fill colours are not read.
@@ -94,7 +112,7 @@ The sign of each depth chooses the direction: negative goes into the face, as a 
 
 ### Text
 
-`Top_text` and `Top_text_line_2` hold the lines; `Top_text_shape` is `"line"`, `"arc_top"` or `"arc_bottom"`, and `TopFont` names the font.
+`Top_text` and `Top_text_line_2` hold the lines; `Top_text_shape` is `"line"`, `"arc_top"` or `"arc_bottom"`, and `TopFont` names the font. `Top_text_height`, `Top_text_colour`, `Top_text_finish`, `Top_text_depth`, `Top_letter_spacing`, `Top_text_move_right`, `Top_text_move_up` and `Top_text_turn` (degrees) style and place it.
 
 ### Colour depth
 
@@ -108,7 +126,7 @@ It has no effect on colour that goes right through, which would come loose: that
 - On MakerWorld, an upload slot left empty puts MakerWorld's sample logo on the coin. What else has been checked there is in the [publishing checklist](docs/makerworld.md).
 - Large or grainy images, and several brightness bands, take much longer to render and may exceed MakerWorld's time limit.
 - Cutting artwork or text right through drops enclosed islands, such as the middle of an `O`.
-- Curved text estimates letter widths; adjust the spacing by eye.
+- Curved text estimates letter widths; adjust `Top_letter_spacing` or `Bottom_letter_spacing` by eye.
 - With an uploaded SVG outline the keyring hole is placed from the diameter you enter, so check it sits inside the shape.
 
 ## Development
