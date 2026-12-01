@@ -58,8 +58,10 @@ keyring_angle = 90; // [0:1:359]
 image_layout = "off"; // [off:None, top:Top, bottom:Bottom, both:Both faces, through:All the way through]
 // Clear rim kept around artwork and text
 image_margin = 1.5; // [0.6:0.1:5]
-// Right through the coin: width of the wall left where two colours meet and either is cut out
-cut_wall = 0.8; // [0.5:0.1:2]
+// Width left between two colours that are both raised or both cut out, or that meet right through with either cut out; 0 lets raised or sunk colours meet
+colour_border = 0.8; // [0:0.1:2]
+// Width of the lines on a face that shows outlines
+outline_width = 0.8; // [0.5:0.1:2]
 // Print coloured artwork and text at their set depth, with a thin groove around each shape (no effect right through the coin)
 keep_colour_depth = false;
 
@@ -68,6 +70,8 @@ keep_colour_depth = false;
 top_source = "png"; // [png:PNG, svg:SVG]
 // How the artwork becomes shapes
 top_mode = "single"; // [single:One colour, bands:PNG brightness bands, relief:PNG depth by shade, layers:SVG layers named colour1 to colour3, files:One file per colour]
+// Draw a line round each colour's shape instead of filling it
+top_outline = false;
 // PNG artwork: dark shapes on an opaque light background (also the first file when using one file per colour)
 top_png = "default.png";
 // SVG artwork made of filled shapes (also the first file when using one file per colour)
@@ -86,21 +90,21 @@ top_invert = false;
 /* [Top colours] */
 // Number of colours for brightness bands, layers or separate files
 top_colours = 2; // [1:1:3]
-// Colour 1: print the shape in a filament colour or cut it out
-top_style = "colour"; // [colour:Different colour, cutout:Cutout]
-// Colour 1: how deep it goes into the face (the deepest level in relief)
+// Colour 1: print the shape in a filament colour, cut it out or raise it above the face
+top_style = "colour"; // [colour:Different colour, cutout:Cutout, raised:Raised]
+// Colour 1: how deep it goes into the face, or how high it rises (the greatest in relief)
 top_depth = 0.6; // [0.2:0.1:2]
 // Colour 1: filament colour
 top_color = "#000000"; // color
-// Colour 2: print the shape in a filament colour or cut it out
-top_style_2 = "colour"; // [colour:Different colour, cutout:Cutout]
-// Colour 2: how deep it goes into the face (the deepest level in relief)
+// Colour 2: print the shape in a filament colour, cut it out or raise it above the face
+top_style_2 = "colour"; // [colour:Different colour, cutout:Cutout, raised:Raised]
+// Colour 2: how deep it goes into the face, or how high it rises (the greatest in relief)
 top_depth_2 = 0.6; // [0.2:0.1:2]
 // Colour 2: filament colour
 top_color_2 = "#FF0000"; // color
-// Colour 3: print the shape in a filament colour or cut it out
-top_style_3 = "colour"; // [colour:Different colour, cutout:Cutout]
-// Colour 3: how deep it goes into the face (the deepest level in relief)
+// Colour 3: print the shape in a filament colour, cut it out or raise it above the face
+top_style_3 = "colour"; // [colour:Different colour, cutout:Cutout, raised:Raised]
+// Colour 3: how deep it goes into the face, or how high it rises (the greatest in relief)
 top_depth_3 = 0.6; // [0.2:0.1:2]
 // Colour 3: filament colour
 top_color_3 = "#0000FF"; // color
@@ -126,6 +130,8 @@ top_svg_3 = "default.svg";
 bottom_source = "same"; // [same:Same artwork as the top, png:PNG, svg:SVG]
 // How the artwork becomes shapes
 bottom_mode = "single"; // [single:One colour, bands:PNG brightness bands, relief:PNG depth by shade, layers:SVG layers named colour1 to colour3, files:One file per colour]
+// Draw a line round each colour's shape instead of filling it
+bottom_outline = false;
 // PNG artwork: dark shapes on an opaque light background (also the first file when using one file per colour)
 bottom_png = "default.png";
 // SVG artwork made of filled shapes (also the first file when using one file per colour)
@@ -144,21 +150,21 @@ bottom_invert = false;
 /* [Bottom colours] */
 // Number of colours for brightness bands, layers or separate files
 bottom_colours = 2; // [1:1:3]
-// Colour 1: print the shape in a filament colour or cut it out
-bottom_style = "colour"; // [colour:Different colour, cutout:Cutout]
-// Colour 1: how deep it goes into the face (the deepest level in relief)
+// Colour 1: print the shape in a filament colour, cut it out or raise it above the face
+bottom_style = "colour"; // [colour:Different colour, cutout:Cutout, raised:Raised]
+// Colour 1: how deep it goes into the face, or how high it rises (the greatest in relief)
 bottom_depth = 0.6; // [0.2:0.1:2]
 // Colour 1: filament colour
 bottom_color = "#000000"; // color
-// Colour 2: print the shape in a filament colour or cut it out
-bottom_style_2 = "colour"; // [colour:Different colour, cutout:Cutout]
-// Colour 2: how deep it goes into the face (the deepest level in relief)
+// Colour 2: print the shape in a filament colour, cut it out or raise it above the face
+bottom_style_2 = "colour"; // [colour:Different colour, cutout:Cutout, raised:Raised]
+// Colour 2: how deep it goes into the face, or how high it rises (the greatest in relief)
 bottom_depth_2 = 0.6; // [0.2:0.1:2]
 // Colour 2: filament colour
 bottom_color_2 = "#FF0000"; // color
-// Colour 3: print the shape in a filament colour or cut it out
-bottom_style_3 = "colour"; // [colour:Different colour, cutout:Cutout]
-// Colour 3: how deep it goes into the face (the deepest level in relief)
+// Colour 3: print the shape in a filament colour, cut it out or raise it above the face
+bottom_style_3 = "colour"; // [colour:Different colour, cutout:Cutout, raised:Raised]
+// Colour 3: how deep it goes into the face, or how high it rises (the greatest in relief)
 bottom_depth_3 = 0.6; // [0.2:0.1:2]
 // Colour 3: filament colour
 bottom_color_3 = "#0000FF"; // color
@@ -248,6 +254,8 @@ MIN_FLOOR = 0.4;
 MIN_WALL = 1.2;
 // The narrowest wall between two cuts right through the coin that is allowed, a little over one 0.4 mm nozzle line.
 MIN_CUT_WALL = 0.5;
+// Parts of a shape narrower than twice this are dropped before it is outlined: they are the fringes of soft edges.
+SLIVER = 0.05;
 // The thinnest coloured or cut layer.
 MIN_LAYER = 0.2;
 // The slot number that stands for a face's text, which wins over its artwork.
@@ -325,14 +333,14 @@ CHOICES = [
   ["image_layout", image_layout, ["off", "top", "bottom", "both", "through"]],
   ["top_source", top_source, ["png", "svg"]],
   ["top_mode", top_mode, ["single", "bands", "relief", "layers", "files"]],
-  ["top_style", top_style, ["colour", "cutout"]],
-  ["top_style_2", top_style_2, ["colour", "cutout"]],
-  ["top_style_3", top_style_3, ["colour", "cutout"]],
+  ["top_style", top_style, ["colour", "cutout", "raised"]],
+  ["top_style_2", top_style_2, ["colour", "cutout", "raised"]],
+  ["top_style_3", top_style_3, ["colour", "cutout", "raised"]],
   ["bottom_source", bottom_source, ["same", "png", "svg"]],
   ["bottom_mode", bottom_mode, ["single", "bands", "relief", "layers", "files"]],
-  ["bottom_style", bottom_style, ["colour", "cutout"]],
-  ["bottom_style_2", bottom_style_2, ["colour", "cutout"]],
-  ["bottom_style_3", bottom_style_3, ["colour", "cutout"]],
+  ["bottom_style", bottom_style, ["colour", "cutout", "raised"]],
+  ["bottom_style_2", bottom_style_2, ["colour", "cutout", "raised"]],
+  ["bottom_style_3", bottom_style_3, ["colour", "cutout", "raised"]],
   ["top_text_layout", top_text_layout, ["line", "arc_top", "arc_bottom"]],
   ["top_text_style", top_text_style, ["colour", "cutout"]],
   ["bottom_text_layout", bottom_text_layout, ["line", "arc_top", "arc_bottom"]],
@@ -375,7 +383,13 @@ THROUGH_TEXT = top_text_through && (top_text != "" || top_text_2 != "");
 function texted(face) = (lines_of(face)[0] != "" || lines_of(face)[1] != "") && !(THROUGH_TEXT && face == 1);
 
 // Whether a face has artwork or text that stops part of the way through.
-function marked(face) = (pictured(face) && !THROUGH) || (texted(face) && !THROUGH_TEXT);
+function marked(face) = (pictured(face) && !THROUGH && sinks(face)) || (texted(face) && !THROUGH_TEXT);
+// How many of a face's artwork slots have a style.
+function slots_styled(face, style) = len([for (slot = [0:slots_of(face) - 1]) if (style_of(face, slot) == style) slot]);
+// Whether any of a face's artwork goes into the face, as everything but raised artwork does.
+function sinks(face) = slots_styled(face, "raised") < slots_of(face);
+function raised(face, slot) = style_of(face, slot) == "raised";
+function outlined(face) = face == 0 ? top_outline : bottom_outline;
 // Pockets, artwork and text share the thickness above a floor, split between the faces that use any of it.
 function takes_depth(face) = recessed(face) || marked(face);
 BUDGET = (THICKNESS - MIN_FLOOR) / max(1, (takes_depth(0) ? 1 : 0) + (takes_depth(1) ? 1 : 0));
@@ -401,7 +415,9 @@ function wanted_depth(face, slot) =
   slot == TEXT ? (face == 0 ? top_text_depth : bottom_text_depth)
   : (face == 0 ? [top_depth, top_depth_2, top_depth_3] : [bottom_depth, bottom_depth_2, bottom_depth_3])[look(face, slot)]
     * (mode_of(face) == "relief" ? (slot + 1) / levels_of(face) : 1);
-function image_depth_of(face, slot) = min(wanted_depth(face, slot), BUDGET - recess_depth_of(face));
+// How far a slot goes into its face, or rises from it: only what goes in is limited by the floor.
+function image_depth_of(face, slot) =
+  raised(face, slot) ? wanted_depth(face, slot) : min(wanted_depth(face, slot), BUDGET - recess_depth_of(face));
 
 function bands_of(face) =
   artwork(face, [top_band_1, top_band_2, top_band_3], [bottom_band_1, bottom_band_2, bottom_band_3]);
@@ -425,11 +441,30 @@ for (face = [0, 1])
     );
     assert(source_of(face) == "svg" || mode_of(face) != "layers", "layers need an SVG");
     assert(!THROUGH || mode_of(face) != "relief", "depth by shade cannot go right through the coin");
-    assert(!THROUGH || cut_wall >= MIN_CUT_WALL, str("cut_wall must be at least ", MIN_CUT_WALL, " mm"));
+    assert(!THROUGH || slots_styled(face, "raised") == 0, "raised artwork cannot go right through the coin");
+    assert(
+      !THROUGH || !outlined(face) || slots_styled(face, "cutout") == 0,
+      "outlines cut right through the coin would leave the colours loose"
+    );
+    assert(
+      !THROUGH || slots_styled(face, "cutout") == 0 || colour_border >= MIN_CUT_WALL,
+      str("colour_border must be at least ", MIN_CUT_WALL, " mm when cutting right through")
+    );
     assert(
       mode_of(face) != "bands" || (bands_of(face)[0] < bands_of(face)[1] && bands_of(face)[1] < bands_of(face)[2]),
       "band percentages must rise from colour 1 to colour 3"
     );
+  }
+
+for (face = [0, 1])
+  if (pictured(face) && !THROUGH) {
+    proud = [
+      for (slot = [0:slots_of(face) - 1])
+        if (raised(face, slot) && wanted_depth(face, slot) > recess_depth_of(face))
+          wanted_depth(face, slot) - recess_depth_of(face),
+    ];
+    if (len(proud) > 0)
+      echo(str("Raised artwork makes the coin up to ", max(proud), " mm thicker on the ", face == 0 ? "top" : "bottom"));
   }
 
 if (hole_shape == "circle" && HOLE_DIAMETER < hole_diameter)
@@ -546,8 +581,12 @@ module recess_shape_2d() {
   else offset(delta=-recess_inset) coin_outline();
 }
 
+// The holes, reaching `beyond` past both faces.
+module holes(beyond)
+  translate([0, 0, -beyond - EPS]) linear_extrude(THICKNESS + 2 * (beyond + EPS)) hole_shapes();
+
 module voids() {
-  translate([0, 0, -EPS]) linear_extrude(THICKNESS + 2 * EPS) hole_shapes();
+  holes(0);
   for (face = [0, 1])
     if (recessed(face)) from_face(face, 0, recess_depth_of(face), 0, EPS) recess_shape_2d();
 }
@@ -659,11 +698,32 @@ module text_area(face) {
 // The space a shape needs around it. Only a coloured shape with a floor can keep its depth: one that goes right through would be left unattached.
 function space_around(face, slot) =
   keep_colour_depth && style_of(face, slot) == "colour" && !(slot == TEXT ? THROUGH_TEXT : THROUGH) ? DEPTH_SPACE : GAP;
-// Two colours that meet right through the coin, either of them cut out, keep a wall of the coin between them.
+// Two neighbouring colours keep a border of the coin between them when both are raised or both sunk as pockets, or when
+// they meet right through with either cut out. Outlines share the line along a boundary instead.
 function walled(face, slot, other) =
-  THROUGH && slot != TEXT && other != TEXT && (style_of(face, slot) == "cutout" || style_of(face, other) == "cutout");
+  slot != TEXT && other != TEXT && !outlined(face)
+  && (
+    THROUGH ? style_of(face, slot) == "cutout" || style_of(face, other) == "cutout"
+    : style_of(face, slot) == style_of(face, other) && style_of(face, slot) != "colour"
+  );
 function space_between(face, slot, other_face, other_slot) =
-  walled(face, slot, other_slot) ? cut_wall : max(space_around(face, slot), space_around(other_face, other_slot));
+  walled(face, slot, other_slot) ? max(GAP, colour_border)
+  : max(space_around(face, slot), space_around(other_face, other_slot));
+
+module without_slivers() offset(delta=SLIVER, chamfer=true) offset(delta=-SLIVER, chamfer=true) children();
+
+// What a slot covers on its face: its artwork, or a line along the artwork's boundary kept inside the rim.
+module slot_shape(face, slot) {
+  if (outlined(face))
+    intersection() {
+      offset(delta=-image_margin) coin_outline();
+      difference() {
+        offset(delta=outline_width / 2, chamfer=true) without_slivers() placed_art(face, slot);
+        offset(delta=-outline_width / 2, chamfer=true) without_slivers() placed_art(face, slot);
+      }
+    }
+  else placed_art(face, slot);
+}
 
 // A slot's own area. Where colours overlap the lower number wins, with a space so their inlays stay separate. Relief
 // steps are nested on purpose and share one colour.
@@ -671,13 +731,29 @@ module slot_area(face, slot) {
   if (slot == TEXT) text_area(face);
   else
     difference() {
-      placed_art(face, slot);
+      slot_shape(face, slot);
       if (mode_of(face) != "relief")
-        for (earlier = [0:1:slot - 1]) offset(delta=space_between(face, slot, face, earlier), chamfer=true) placed_art(face, earlier);
+        for (earlier = [0:1:slot - 1]) offset(delta=space_between(face, slot, face, earlier), chamfer=true) slot_shape(face, earlier);
       // Text lies on top of artwork.
       if (texted(face)) offset(delta=space_between(face, slot, face, TEXT), chamfer=true) text_area(face);
       if (THROUGH_TEXT && face == 1) offset(delta=space_between(face, slot, 0, TEXT), chamfer=true) text_area(0);
     }
+}
+
+// Artwork standing on its face, or on the floor of a pocket in it, a hair clear of the surface so it stays its own piece.
+module raised_solid(face, slot) {
+  height = image_depth_of(face, slot);
+  from_face(face, -height, height - GAP, 0, 0)
+    difference() {
+      slot_area(face, slot);
+      if (recessed(face)) recess_shape_2d();
+    }
+  if (recessed(face))
+    from_face(face, recess_depth_of(face) - height, height - GAP, 0, 0)
+      intersection() {
+        slot_area(face, slot);
+        recess_shape_2d();
+      }
 }
 
 // The solid a slot occupies. With `cutter` it is larger, for removing from the body: its floor by `GAP`, its sides by
@@ -686,7 +762,8 @@ module image_solid(face, slot, cutter) {
   under = cutter ? GAP : 0;
   side = cutter ? space_around(face, slot) : 0;
   over = cutter ? EPS : 0;
-  if (slot == TEXT ? THROUGH_TEXT : THROUGH)
+  if (raised(face, slot)) raised_solid(face, slot);
+  else if (slot == TEXT ? THROUGH_TEXT : THROUGH)
     difference() {
       translate([0, 0, -over]) linear_extrude(THICKNESS + 2 * over) offset(delta=side, chamfer=true) slot_area(face, slot);
       // Text on either face lies on top of artwork that goes right through.
@@ -717,12 +794,15 @@ function marks_on(face) =
 color(body_color) difference() {
   linear_extrude(THICKNESS) coin_outline();
   voids();
-  for (face = [0, 1], slot = marks_on(face)) image_solid(face, slot, true);
+  for (face = [0, 1], slot = marks_on(face))
+    if (!raised(face, slot)) image_solid(face, slot, true);
 }
 
 for (face = [0, 1], slot = marks_on(face))
-  if (style_of(face, slot) == "colour")
+  if (style_of(face, slot) != "cutout")
     color(colour_of(face, slot)) difference() {
       image_solid(face, slot, false);
-      voids();
+      // Raised artwork stands outside the coin, where only the holes reach: a pocket is the room it stands in.
+      if (raised(face, slot)) holes(image_depth_of(face, slot));
+      else voids();
     }

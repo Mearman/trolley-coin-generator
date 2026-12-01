@@ -74,7 +74,7 @@ def narrowest(holes: list[list[Segment]]) -> float:
 def test_each_colour_is_its_own_hole_with_a_wall_between(model: Path, wall: float) -> None:
     chevron(model)
 
-    mesh = on(model, "through", cut_wall=wall, **BANDS, **CUT)
+    mesh = on(model, "through", colour_border=wall, **BANDS, **CUT)
 
     outline, *holes = loops(mesh, MIDDLE)
     assert len(holes) == 3
@@ -151,4 +151,4 @@ def test_a_wall_too_thin_to_print_is_refused(model: Path) -> None:
     chevron(model)
 
     with pytest.raises(RuntimeError, match="at least"):
-        on(model, "through", cut_wall=0.2, **BANDS, **CUT)
+        on(model, "through", colour_border=0.2, **BANDS, **CUT)
