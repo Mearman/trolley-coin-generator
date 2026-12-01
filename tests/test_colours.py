@@ -32,7 +32,7 @@ def lowest(mesh: Mesh, colour: str) -> float:
 def test_bands_give_each_brightness_its_own_colour_and_depth(model: Path) -> None:
     shades(model)
 
-    mesh = on(model, top_mode="bands", top_colours=3, top_depth=0.8, top_depth_2=0.6, top_depth_3=0.4)
+    mesh = on(model, top_mode="bands", top_colours=3, top_depth=-0.8, top_depth_2=-0.6, top_depth_3=-0.4)
 
     third = SIDE**2 / 3
     for colour, depth in ((INK, 0.8), (RED, 0.6), (BLUE, 0.4)):
@@ -63,7 +63,7 @@ def test_band_percentages_must_rise(model: Path) -> None:
 def test_relief_cuts_darker_shades_deeper(model: Path) -> None:
     shades(model)
 
-    mesh = on(model, top_mode="relief", top_levels=3, top_depth=0.9, top_style="cutout")
+    mesh = on(model, top_mode="relief", top_levels=3, top_depth=-0.9, top_style="cutout")
 
     # Black reaches every step, dark grey two of them and light grey one.
     removed = SIDE**2 / 3 * (0.9 + 0.6 + 0.3)
@@ -75,7 +75,7 @@ def test_relief_cuts_darker_shades_deeper(model: Path) -> None:
 def test_relief_can_be_filled_with_one_colour(model: Path) -> None:
     shades(model)
 
-    mesh = on(model, top_mode="relief", top_levels=3, top_depth=0.9)
+    mesh = on(model, top_mode="relief", top_levels=3, top_depth=-0.9)
 
     assert volume_of(mesh, INK) == pytest.approx(SIDE**2 / 3 * 1.8, rel=0.04)
 

@@ -61,7 +61,7 @@ def overlapping_files(model: Path) -> tuple[str, dict[str, Value], list[tuple[st
 
 def relief(model: Path) -> tuple[str, dict[str, Value], list[tuple[str, str]], float]:
     shades(model)
-    return "top", {"top_mode": "relief", "top_depth": 0.9}, [(BODY, INK)], THICKNESS - 0.45
+    return "top", {"top_mode": "relief", "top_depth": -0.9}, [(BODY, INK)], THICKNESS - 0.45
 
 
 def text_over_artwork(model: Path) -> tuple[str, dict[str, Value], list[tuple[str, str]], float]:
@@ -188,7 +188,7 @@ def test_fine_detail_keeps_neighbouring_colours_apart(model: Path) -> None:
     page.save(model.with_name("default.png"))
 
     mesh = build(
-        model, coin="gbp_1", image_layout="top", keep_colour_depth=True, top_mode="bands", top_depth_2=1.4
+        model, coin="gbp_1", image_layout="top", keep_colour_depth=True, top_mode="bands", top_depth_2=-1.4
     )
 
     assert space(mesh, INK, RED, 2.5) >= KEPT - 0.003
