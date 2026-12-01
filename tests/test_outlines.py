@@ -4,7 +4,7 @@ import math
 from pathlib import Path
 
 import pytest
-from openscad import Mesh, Value, read_3mf, render
+from openscad_testkit import Mesh, Value, read_3mf, render
 
 # Diameter (or constant width) and thickness as published; see docs/coin-sources.md.
 ROUND = {

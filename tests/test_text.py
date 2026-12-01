@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from artwork import INK, coloured, png, volume_of
-from openscad import Mesh, Value
+from openscad_testkit import Mesh, Value
 from test_cutouts import RADIUS, THICKNESS
 from test_images import COIN
 from test_outlines import build

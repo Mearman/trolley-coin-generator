@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from openscad import VERSION, read_3mf, render
+from openscad_testkit import VERSION, read_3mf, render
 
 
 def test_pinned_engine_renders_a_watertight_cube(tmp_path: Path) -> None:
