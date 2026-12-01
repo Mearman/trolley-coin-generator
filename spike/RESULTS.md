@@ -17,7 +17,7 @@ Cutting the body's pocket 0.001 mm larger than the inlay keeps the inlay as a cl
 | One face, 3 brightness bands | 1.5 to 2.4 |
 | One face, 6 brightness bands | 2.1 to 3.4 |
 
-- Framing by the hull of the dark pixels is much cheaper than framing by the canvas, and sizes artwork by what is drawn instead of by its margins. Bands and separate files share one frame made from all their masks, which keeps them registered.
+- Framing by the hull of the dark pixels is much cheaper than framing by the canvas, and sizes artwork by what is drawn. That frame alone stays centred on the canvas, so off-centre drawings come out small unless they are also moved to the middle of their own bounds, which the model does with shapes because the engine reports no bounds. Bands and separate files share one frame and one move, made from all their masks, which keeps them registered.
 - The same image on both faces costs little more than one face, because the engine reuses the mask.
 - One face of 640 px random noise had not finished after more than fifteen times the cost of the calibration render and was stopped. Photographs with fine grain are the risk.
 - A threshold mask is cut from a height field whose base sits just under its lightest pixel, so it comes out empty when no pixel is lighter than about the threshold. Artwork needs a background lighter than its darkest-selecting threshold.
@@ -25,7 +25,7 @@ Cutting the body's pocket 0.001 mm larger than the inlay keeps the inlay as a cl
 
 ## SVG layers
 
-`import(layer=...)` selects a named layer. With `center=true` each selection is centred on its own bounds, so layers drift apart. With `center=false` they stay registered with the page origin at its bottom left, but the script cannot ask for the page size, so centring registered layers needs the user to enter it.
+`import(layer=...)` selects a named layer. With `center=true` each selection is centred on its own bounds, so layers drift apart. With `center=false` they stay registered with the page origin at its bottom left. The script cannot ask for the page size and does not need it: the layers are centred together on what they draw.
 
 ## Observed on MakerWorld
 

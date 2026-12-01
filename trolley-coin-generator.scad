@@ -118,10 +118,6 @@ top_png_3 = "default.png";
 top_svg_2 = "default.svg";
 // Third SVG when using one file per colour
 top_svg_3 = "default.svg";
-// SVG layers or separate files: the page width of the drawing, in its own units
-top_page_width = 100; // [1:0.1:2000]
-// SVG layers or separate files: the page height of the drawing
-top_page_height = 100; // [1:0.1:2000]
 
 /* [Bottom image] */
 // Kind of file to use
@@ -180,10 +176,6 @@ bottom_png_3 = "default.png";
 bottom_svg_2 = "default.svg";
 // Third SVG when using one file per colour
 bottom_svg_3 = "default.svg";
-// SVG layers or separate files: the page width of the drawing, in its own units
-bottom_page_width = 100; // [1:0.1:2000]
-// SVG layers or separate files: the page height of the drawing
-bottom_page_height = 100; // [1:0.1:2000]
 
 /* [Top text] */
 // First line; leave both lines empty for no text
@@ -245,6 +237,10 @@ bottom_text_color = "#000000"; // color
 $fn = 128;
 // Overshoot that keeps a cutter from sharing a face with what it cuts.
 EPS = 0.01;
+// The side, in the artwork's own units (PNG pixels or SVG units), of the square that marks the middle of a drawing.
+MIDDLE_DOT = 0.001;
+// Longer than any artwork, in its own units.
+BEYOND_ART = 100000;
 // The least material left under pockets and between a hole and any edge.
 MIN_FLOOR = 0.4;
 MIN_WALL = 1.2;
@@ -482,6 +478,36 @@ module fit_frame(side)
     for (i = [0:3]) translate([0, 0, 2 + 2 * i]) rotate(i * 90) linear_extrude(1) children(0);
   }
 
+// The bounding box of the children, taken from their hull.
+module bounds_box() {
+  thin = MIDDLE_DOT / 100;
+  intersection() {
+    minkowski() { hull() children(); square([thin, BEYOND_ART], center=true); }
+    minkowski() { hull() children(); square([BEYOND_ART, thin], center=true); }
+  }
+}
+
+// A square of side MIDDLE_DOT inside the corner of the children's bounding box that lies towards [x, y], each -1 or 1.
+module corner_dot(x, y) {
+  intersection() {
+    difference() { bounds_box() children(); translate([-x * MIDDLE_DOT, 0]) bounds_box() children(); }
+    difference() { bounds_box() children(); translate([0, -y * MIDDLE_DOT]) bounds_box() children(); }
+  }
+}
+
+// Child 1 moved so that the bounding box of child 0 is centred on the origin, and grown by half of MIDDLE_DOT. The
+// engine reports no bounds, so the move is made of shapes: half of each of two opposite corners, reflected and summed,
+// is a small square at minus the middle, and adding that to child 1 moves it there.
+module centred_on() {
+  minkowski() {
+    children(1);
+    minkowski() {
+      scale(-0.5) corner_dot(-1, -1) children(0);
+      scale(-0.5) corner_dot(1, 1) children(0);
+    }
+  }
+}
+
 module sharp_outline() {
   if (SHAPE == "round") circle(d=DIAMETER);
   else if (SHAPE == "polygon") polygon_outline(DIAMETER, ACROSS_FLATS, SIDES);
@@ -548,18 +574,19 @@ module raw_art(face, slot) {
       );
   else {
     svg = artwork(face, [top_svg, top_svg_2, top_svg_3], [bottom_svg, bottom_svg_2, bottom_svg_3])[file];
+    // Shapes that must stay registered keep their place on the page: centring each import would move them apart.
     if (mode_of(face) == "single") import(svg, center=true);
-    else
-      // Shapes that must stay registered keep their place on the page, which is centred using the size entered.
-      translate(-artwork(face, [top_page_width, top_page_height], [bottom_page_width, bottom_page_height]) / 2) {
-        if (mode_of(face) == "layers") import(svg, layer=str("colour", slot + 1), center=false);
-        else import(svg, center=false);
-      }
+    else if (mode_of(face) == "layers") import(svg, layer=str("colour", slot + 1), center=false);
+    else import(svg, center=false);
   }
 }
 
+// The hull of everything a face's slots draw, as it comes from the files.
+module drawn_hull(face)
+  hull() for (each_slot = [0:slots_of(face) - 1]) raw_art(face, each_slot);
+
 // A slot sized, placed and clipped to the rim, reading correctly when its face is towards the viewer. All of a face's
-// slots share one scale, taken from everything they draw together.
+// slots share one scale and one move to the middle, both taken from everything they draw together.
 module placed_art(face, slot) {
   side = artwork(face, top_size, bottom_size) / 100 * 2 * (INRADIUS - image_margin);
   intersection() {
@@ -567,8 +594,14 @@ module placed_art(face, slot) {
     mirror([face, 0, 0])
       translate([artwork(face, top_x, bottom_x), artwork(face, top_y, bottom_y)])
         fit_frame(side) {
-          hull() for (each_slot = [0:slots_of(face) - 1]) raw_art(face, each_slot);
-          raw_art(face, slot);
+          centred_on() {
+            drawn_hull(face);
+            drawn_hull(face);
+          }
+          centred_on() {
+            drawn_hull(face);
+            raw_art(face, slot);
+          }
         }
   }
 }

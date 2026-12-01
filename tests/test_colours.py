@@ -95,11 +95,11 @@ def layered_svg(path: Path, *layers: tuple[str, int]) -> None:
 
 
 def on_page(model: Path, **defines: Value) -> Mesh:
-    return on(model, "top", top_source="svg", top_page_width=100, top_page_height=60, **defines)
+    return on(model, "top", top_source="svg", **defines)
 
 
 def assert_two_registered_squares(mesh: Mesh) -> None:
-    # The squares span x 20 to 80 on the page, centred on it, so 60 units become the artwork's side.
+    # The squares span x 20 to 80 on the page, so 60 units become the artwork's side.
     scale = SIDE / 60
     for colour, centre in ((INK, -20 * scale), (RED, 20 * scale)):
         assert volume_of(mesh, colour) == pytest.approx((20 * scale) ** 2 * 0.6, rel=0.01)
