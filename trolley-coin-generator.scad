@@ -36,10 +36,15 @@ Top_colour_1_finish = "colour"; // [colour:Coloured, cutout:Cut out]
 // - sinks, + raises
 Top_colour_1_depth = -0.6; // [-2:0.1:2]
 
-// Longest side of the artwork as a percentage of the space inside the rim
+// Inside: the artwork is scaled until its farthest point meets the rim, so nothing is cropped whatever its shape. Across: its longest side spans the space inside the rim, and the corners of a wide or tall picture may be cropped.
 
-// % of the space
-Top_size = 70; // [10:1:150]
+// How to fit it
+Top_fit = "inside"; // [inside:Whole artwork inside the rim, across:Longest side across the face]
+
+// Size of the artwork as a percentage of what the fit above allows, so 100 is as large as it goes
+
+// % of the largest
+Top_size = 100; // [10:1:150]
 
 // Millimetres
 Top_move_right = 0; // [-12:0.1:12]
@@ -144,10 +149,15 @@ Bottom_colour_1_finish = "colour"; // [colour:Coloured, cutout:Cut out]
 // - sinks, + raises
 Bottom_colour_1_depth = -0.6; // [-2:0.1:2]
 
-// Longest side of the artwork as a percentage of the space inside the rim
+// Inside: the artwork is scaled until its farthest point meets the rim, so nothing is cropped whatever its shape. Across: its longest side spans the space inside the rim, and the corners of a wide or tall picture may be cropped.
 
-// % of the space
-Bottom_size = 70; // [10:1:150]
+// How to fit it
+Bottom_fit = "inside"; // [inside:Whole artwork inside the rim, across:Longest side across the face]
+
+// Size of the artwork as a percentage of what the fit above allows, so 100 is as large as it goes
+
+// % of the largest
+Bottom_size = 100; // [10:1:150]
 
 // Millimetres
 Bottom_move_right = 0; // [-12:0.1:12]
@@ -417,6 +427,8 @@ EPS = 0.01;
 MIDDLE_DOT = 0.001;
 // Longer than any artwork, in its own units.
 BEYOND_ART = 100000;
+// The angles that `fit_inside` turns the artwork through. A multiple of four keeps the union's box square.
+TURNS = 16;
 // The least material left under pockets and between a hole and any edge.
 MIN_FLOOR = 0.4;
 MIN_WALL = 1.2;
@@ -500,11 +512,13 @@ CHOICES = [
   ["Pocket_shape", Pocket_shape, ["circle", "outline"]],
   ["Artwork_faces", Artwork_faces, ["off", "top", "bottom", "both", "through"]],
   ["Top_file_type", Top_file_type, ["png", "svg"]],
+  ["Top_fit", Top_fit, ["inside", "across"]],
   ["Top_colours_from", Top_colours_from, ["single", "bands", "relief", "layers", "files"]],
   ["Top_colour_1_finish", Top_colour_1_finish, ["colour", "cutout"]],
   ["Top_colour_2_finish", Top_colour_2_finish, ["colour", "cutout"]],
   ["Top_colour_3_finish", Top_colour_3_finish, ["colour", "cutout"]],
   ["Bottom_file_type", Bottom_file_type, ["same", "png", "svg"]],
+  ["Bottom_fit", Bottom_fit, ["inside", "across"]],
   ["Bottom_colours_from", Bottom_colours_from, ["single", "bands", "relief", "layers", "files"]],
   ["Bottom_colour_1_finish", Bottom_colour_1_finish, ["colour", "cutout"]],
   ["Bottom_colour_2_finish", Bottom_colour_2_finish, ["colour", "cutout"]],
@@ -699,6 +713,16 @@ module fit_frame(side)
     for (i = [0:3]) translate([0, 0, 2 + 2 * i]) rotate(i * 90) linear_extrude(1) children(0);
   }
 
+// Scale child 1 by the factor that brings the farthest point of child 0, which is centred on the origin, to `radius` from it.
+// The engine reports no distances, only bounding boxes, so child 0 is turned through sixteen angles and the union has the
+// same box in both directions: its half width is the largest distance from the centre, short by at most the cosine of half a step.
+// Sizing to a circle that much smaller keeps the farthest point at or inside `radius`.
+module fit_inside(radius)
+  projection(cut=true) translate([0, 0, -0.5]) resize([2 * radius * cos(180 / TURNS), 2 * radius * cos(180 / TURNS), 0]) union() {
+    linear_extrude(1) children(1);
+    for (i = [0:TURNS - 1]) translate([0, 0, 2 + 2 * i]) rotate(i * 360 / TURNS) linear_extrude(1) children(0);
+  }
+
 // The bounding box of the children, taken from their hull.
 module bounds_box() {
   thin = MIDDLE_DOT / 100;
@@ -810,15 +834,22 @@ module raw_art(face, slot) {
 module drawn_hull(face)
   hull() for (each_slot = [0:slots_of(face) - 1]) raw_art(face, each_slot);
 
+// Children 0 and 1 of `fit_frame` and `fit_inside`, sized for a face by its fit and its percentage of the space inside the rim.
+module fit_art(face) {
+  share = artwork(face, Top_size, Bottom_size) / 100;
+  room = INRADIUS - Rim_margin;
+  if (artwork(face, Top_fit, Bottom_fit) == "inside") fit_inside(share * room) { children(0); children(1); }
+  else fit_frame(share * 2 * room) { children(0); children(1); }
+}
+
 // A slot sized, placed and clipped to the rim, reading correctly when its face is towards the viewer. All of a face's
 // slots share one scale and one move to the middle, both taken from everything they draw together.
 module placed_art(face, slot) {
-  side = artwork(face, Top_size, Bottom_size) / 100 * 2 * (INRADIUS - Rim_margin);
   intersection() {
     offset(delta=-Rim_margin) coin_outline();
     mirror([face, 0, 0])
       translate([artwork(face, Top_move_right, Bottom_move_right), artwork(face, Top_move_up, Bottom_move_up)])
-        fit_frame(side) {
+        fit_art(face) {
           centred_on() {
             drawn_hull(face);
             drawn_hull(face);

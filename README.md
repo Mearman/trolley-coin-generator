@@ -65,7 +65,7 @@ Put PNG or SVG files beside the model. The bottom face has the same settings wit
 | `Top_colour_1_depth` | Millimetres: negative (-0.6 unless changed) goes into the face, positive rises above it |
 | `Top_colour_1` | Filament colour |
 | `Top_outlines_only` | Draw a line of `Outline_width` round each colour instead of filling it |
-| `Top_size`, `Top_move_right`, `Top_move_up` | Size as a percentage of the space inside the rim, and position in millimetres |
+| `Top_fit`, `Top_size`, `Top_move_right`, `Top_move_up` | How the artwork is scaled, its size as a percentage of the largest that fits, and its position in millimetres. Fitting inside the rim scales the artwork until its farthest point meets the rim, so nothing is cropped; fitting across makes the longest side span the space inside the rim, which can crop the corners of a wide or tall picture |
 | `Top_threshold`, `Top_invert` | PNG only: how dark a pixel must be to count, as a percentage (50 unless changed), or use the light pixels instead |
 | `Bottom_file_type` | `"same"` (the default) reuses the top artwork on the bottom, keeping the bottom's own finish, depth and colour |
 
