@@ -5,9 +5,10 @@ from pathlib import Path
 
 import pytest
 from artwork import INK, coloured, png, volume_of
-from openscad_testkit import Mesh
+from openscad_testkit import Mesh, Value
 from test_cutouts import RADIUS
 from test_images import on
+from test_outlines import build
 
 # Where the rim ends: the default margin of 1.5 inside a 1 euro coin.
 ROOM = RADIUS - 1.5
@@ -93,3 +94,30 @@ def test_each_face_has_its_own_fit(model: Path) -> None:
     bottom = [s for s in coloured(mesh, INK) if max(z for _, _, z in s.vertices) < 1]
     assert sum(s.volume() for s in top) / INLAY_DEPTH > 0.95 * SQUARE_AREA / 2 * (1 - LOSS) ** 2
     assert sum(s.volume() for s in bottom) / INLAY_DEPTH < 0.9 * SQUARE_AREA
+
+
+def lettered(model: Path, **defines: Value) -> Mesh:
+    return build(model, Coin="eur_1", TopFont="DejaVu Sans:style=Bold", **defines)
+
+
+def test_straight_text_too_long_for_the_face_shrinks_until_it_fits(model: Path) -> None:
+    mesh = lettered(model, Top_text="TROLLEY TOKEN", Top_text_height=8)
+
+    ys = [y for shell in coloured(mesh, INK) for _, y, _ in shell.vertices]
+    assert ROOM * (1 - LOSS) - 0.1 <= farthest(mesh) <= ROOM + 0.02
+    assert max(ys) - min(ys) < 4, "the letters are smaller than the height set"
+
+
+def test_text_that_already_fits_keeps_the_height_set(model: Path) -> None:
+    mesh = lettered(model, Top_text="II", Top_text_height=6)
+
+    ys = [y for shell in coloured(mesh, INK) for _, y, _ in shell.vertices]
+    assert max(ys) - min(ys) == pytest.approx(6, rel=0.05)
+
+
+def test_fixed_text_keeps_its_height_and_is_cropped_by_the_rim(model: Path) -> None:
+    mesh = lettered(model, Top_text="TROLLEY TOKEN", Top_text_height=8, Top_text_fit="fixed")
+
+    ys = [y for shell in coloured(mesh, INK) for _, y, _ in shell.vertices]
+    assert max(ys) - min(ys) > 7.5
+    assert farthest(mesh) <= ROOM + 0.02

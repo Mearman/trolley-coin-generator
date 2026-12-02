@@ -254,6 +254,11 @@ TopFont = "Roboto:style=Bold"; // font
 // Millimetres
 Top_text_height = 4; // [1.5:0.1:12]
 
+// Shrink: straight text too long for the face is made smaller until it fits. Fixed: always the height above, cropped by the rim when too long. Curved text is always the height above.
+
+// How long text is sized
+Top_text_fit = "shrink"; // [shrink:Shrink to fit the face, fixed:Always the height above]
+
 // Filament
 Top_text_colour = "#000000"; // color
 
@@ -308,6 +313,11 @@ BottomFont = "Roboto:style=Bold"; // font
 
 // Millimetres
 Bottom_text_height = 4; // [1.5:0.1:12]
+
+// Shrink: straight text too long for the face is made smaller until it fits. Fixed: always the height above, cropped by the rim when too long. Curved text is always the height above.
+
+// How long text is sized
+Bottom_text_fit = "shrink"; // [shrink:Shrink to fit the face, fixed:Always the height above]
 
 // Filament
 Bottom_text_colour = "#000000"; // color
@@ -524,8 +534,10 @@ CHOICES = [
   ["Bottom_colour_2_finish", Bottom_colour_2_finish, ["colour", "cutout"]],
   ["Bottom_colour_3_finish", Bottom_colour_3_finish, ["colour", "cutout"]],
   ["Top_text_shape", Top_text_shape, ["line", "arc_top", "arc_bottom"]],
+  ["Top_text_fit", Top_text_fit, ["shrink", "fixed"]],
   ["Top_text_finish", Top_text_finish, ["colour", "cutout"]],
   ["Bottom_text_shape", Bottom_text_shape, ["line", "arc_top", "arc_bottom"]],
+  ["Bottom_text_fit", Bottom_text_fit, ["shrink", "fixed"]],
   ["Bottom_text_finish", Bottom_text_finish, ["colour", "cutout"]],
 ];
 for (choice = CHOICES)
@@ -889,6 +901,26 @@ module straight_text(face) {
       );
 }
 
+// Far beyond any shape on a coin, in millimetres.
+BEYOND_COIN = 1000;
+
+// The child when none of it lies outside the circle of radius `room`, and nothing otherwise. An offset of nothing is nothing,
+// so growing what sticks out past the circle covers the child whole when anything does, and subtracting it empties the child.
+module only_inside(room)
+  difference() {
+    children();
+    offset(delta=BEYOND_COIN) difference() { children(); circle(r=room); }
+  }
+
+// The child at its own size if it lies inside the circle of radius `room`, and otherwise scaled down until it does.
+module shrunk_to_fit(room) {
+  only_inside(room) children();
+  difference() {
+    fit_inside(room) { children(); children(); }
+    offset(delta=BEYOND_COIN) only_inside(room) children();
+  }
+}
+
 // A face's text, placed and clipped to the rim, reading correctly when its face is towards the viewer.
 module text_area(face) {
   layout = wording(face, Top_text_shape, Bottom_text_shape);
@@ -897,7 +929,9 @@ module text_area(face) {
     mirror([face, 0, 0])
       translate([wording(face, Top_text_move_right, Bottom_text_move_right), wording(face, Top_text_move_up, Bottom_text_move_up)])
         rotate(wording(face, Top_text_turn, Bottom_text_turn)) {
-          if (layout == "line") straight_text(face);
+          if (layout == "line" && wording(face, Top_text_fit, Bottom_text_fit) == "shrink")
+            shrunk_to_fit(INRADIUS - Rim_margin) straight_text(face);
+          else if (layout == "line") straight_text(face);
           else {
             arc_text(lines_of(face)[0], face, layout == "arc_top");
             arc_text(lines_of(face)[1], face, layout != "arc_top");
