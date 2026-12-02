@@ -112,7 +112,7 @@ The sign of each depth chooses the direction: negative goes into the face, as a 
 
 ### Text
 
-`Top_text` and `Top_text_line_2` hold the lines; `Top_text_shape` is `"line"`, `"arc_top"` or `"arc_bottom"`, and `TopFont` names the font. `Top_text_height`, `Top_text_colour`, `Top_text_finish`, `Top_text_depth`, `Top_letter_spacing`, `Top_text_move_right`, `Top_text_move_up` and `Top_text_turn` (degrees) style and place it.
+`Top_text` and `Top_text_line_2` hold the lines; `Top_text_shape` is `"line"`, `"arc_top"` or `"arc_bottom"`, and `TopFont` names the font. `Top_text_height` and `Top_text_fit` (`"shrink"` makes straight text too long for the face smaller until it fits, `"fixed"` keeps the height and lets the rim crop it; curved text is always the height set), `Top_text_colour`, `Top_text_finish`, `Top_text_depth`, `Top_letter_spacing`, `Top_text_move_right`, `Top_text_move_up` and `Top_text_turn` (degrees) style and place it.
 
 ### Colour depth
 
