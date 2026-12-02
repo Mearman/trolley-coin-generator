@@ -20,8 +20,17 @@ ROUND = {
 }  # fmt: skip
 
 
+# The artwork tests were written for the longest side across the face at 70% of the space inside the rim.
+ACROSS_AT_70: dict[str, Value] = {
+    "Top_fit": "across",
+    "Bottom_fit": "across",
+    "Top_size": 70,
+    "Bottom_size": 70,
+}
+
+
 def build(model: Path, **defines: Value) -> Mesh:
-    result = render(model, model.with_name("out.3mf"), defines)
+    result = render(model, model.with_name("out.3mf"), ACROSS_AT_70 | defines)
     assert not result.warnings
     (mesh,) = read_3mf(result.output)
     assert mesh.is_watertight()
