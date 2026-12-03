@@ -118,9 +118,15 @@ def test_curved_letters_do_not_run_into_each_other(model: Path, layout: str, wor
 
 
 @pytest.mark.parametrize("pocket", [0.3, 1.4])
-def test_raised_text_in_a_pocket_ends_level_with_the_face_whatever_the_pocket_setting(model: Path, pocket: float) -> None:
+def test_raised_text_in_a_pocket_ends_level_with_the_face(model: Path, pocket: float) -> None:
     mesh = lettered(
-        model, Top_text="II", Top_text_height=6, Top_text_depth=0.6, Pocket_faces="top", Pocket_diameter=20, Pocket_depth=pocket
+        model,
+        Top_text="II",
+        Top_text_height=6,
+        Top_text_depth=0.6,
+        Pocket_faces="top",
+        Pocket_diameter=20,
+        Pocket_depth=pocket,
     )
 
     assert span(mesh, 2) == pytest.approx((THICKNESS - 0.6, THICKNESS), abs=2e-3)
