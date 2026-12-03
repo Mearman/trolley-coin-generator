@@ -1,0 +1,74 @@
+name: Denominations
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - trolley-coin-generator.scad
+      - tools/**
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/denominations.yml
+  pull_request:
+    paths:
+      - trolley-coin-generator.scad
+      - tools/**
+      - pyproject.toml
+      - uv.lock
+      - .github/workflows/denominations.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: denominations-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      presets: ${{ steps.list.outputs.presets }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - id: list
+        run: echo "presets=$(uv run python tools/denominations.py list)" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: ${{ fromJSON(needs.plan.outputs.presets) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run python tools/denominations.py render ${{ matrix.preset }} out/${{ matrix.preset }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: denominations-${{ matrix.preset }}
+          path: out/${{ matrix.preset }}
+          if-no-files-found: error
+
+  bundle:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: denominations-*
+          path: denominations
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: denominations
+          path: denominations
+          if-no-files-found: error
