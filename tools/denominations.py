@@ -89,9 +89,13 @@ FINISHES: dict[str, tuple[float, str, dict[str, Value]]] = {
     "through-cut": (-RELIEF, "cutout", {"Top_text_right_through": True}),
     "through-colour": (-RELIEF, "colour", {"Top_text_right_through": True}),
 }
-# Every finish but the raised one has a twin whose design sits in a pocket cut into the face, named `<finish>-pocket`.
+# Every finish but the raised one has a `<finish>-pocket` twin, its design set in a pocket cut into the face.
 # The raised finish only exists in a pocket, so it keeps its own name.
-FINISHES |= {f"{name}-pocket": (depth, how, extra | POCKET | {"Pocket_depth": RELIEF}) for name, (depth, how, extra) in list(FINISHES.items()) if "pocket" not in name}
+FINISHES |= {
+    f"{name}-pocket": (depth, how, extra | POCKET | {"Pocket_depth": RELIEF})
+    for name, (depth, how, extra) in list(FINISHES.items())
+    if "pocket" not in name
+}
 THROUGH = tuple(name for name in FINISHES if name.startswith("through"))
 # Finishes that leave a thin coloured layer in the text's recess, in the ink colour, and how thick it is.
 FLOORED = {"sunk-floor": 0.2, "sunk-floor-pocket": 0.2}
