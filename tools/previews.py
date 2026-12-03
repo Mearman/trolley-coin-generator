@@ -37,7 +37,7 @@ def render_previews(preset: str, out: Path) -> list[Path]:
                 "--colorscheme", "Tomorrow",
             )  # fmt: skip
             result = render(
-                scad, scad.parent / picture_name(preset, face), settings(preset, "inlaid", "top"), extra
+                scad, scad.parent / picture_name(preset, face), settings(preset, "inlaid", "value-top"), extra
             )
             if result.warnings:
                 raise RuntimeError(f"{preset}: {result.warnings}")

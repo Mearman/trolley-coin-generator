@@ -1,12 +1,13 @@
-"""Render every coin preset with its value on one face and its currency symbol on the other.
+"""Render every coin preset with a value, a currency symbol or a trolley on each face, one 3MF per layout.
 
-Each preset yields one file per finish and per face that carries the value, named
-`<preset>-<finish>-value-<face>.3mf`. The finishes are `inlaid` (flush with the face), `sunk` (cut into the
-face), `raised` (standing proud, so the coin gets thicker) and `raised-in-pocket` (standing in a pocket
-as deep as the work is tall, so the coin keeps its thickness).
+Each preset yields one file per finish and per layout, named `<preset>-<finish>-<layout>.3mf`. The finishes
+are `inlaid` (flush with the face), `sunk` (cut into the face), `raised` (standing proud, so the coin gets
+thicker) and `raised-in-pocket` (standing in a pocket as deep as the work is tall, so the coin keeps its
+thickness). The layouts are in `LAYOUTS`: the value with the currency symbol or the trolley opposite it, and
+the value, the symbol or the trolley repeated on both faces.
 
     uv run python tools/denominations.py list
-    uv run python tools/denominations.py render PRESET OUT_DIR
+    uv run python tools/denominations.py render PRESET OUT_DIR [--layouts value-both,symbol-both]
 """
 
 import argparse
@@ -15,6 +16,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
+import emoji_font
 from openscad_testkit import Value, render
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -82,21 +84,37 @@ FINISHES: dict[str, tuple[float, str, dict[str, Value]]] = {
         {"Pocket_faces": "both", "Pocket_shape": "outline", "Pocket_rim": POCKET_RIM},
     ),
 }
-VALUE_FACES = ("top", "bottom")
+# What a face carries: the preset's value, its currency symbol, or the trolley.
+VALUE, SYMBOL, TROLLEY = "value", "symbol", "trolley"
+TROLLEY_GLYPH = "\U0001f6d2"
+
+# Layout name: (top face, bottom face). The name says where the value sits for the mixed layouts.
+LAYOUTS: dict[str, tuple[str, str]] = {
+    "value-top": (VALUE, SYMBOL),
+    "value-bottom": (SYMBOL, VALUE),
+    "value-top-trolley": (VALUE, TROLLEY),
+    "value-bottom-trolley": (TROLLEY, VALUE),
+    "value-both": (VALUE, VALUE),
+    "symbol-both": (SYMBOL, SYMBOL),
+    "trolley-both": (TROLLEY, TROLLEY),
+}
 
 
-def settings(preset: str, finish: str, value_face: str) -> dict[str, Value]:
-    """The model settings for one file: the value on `value_face`, the symbol on the other."""
+def needs_emoji_font(layout: str) -> bool:
+    return TROLLEY in LAYOUTS[layout]
+
+
+def settings(preset: str, finish: str, layout: str) -> dict[str, Value]:
+    """The model settings for one file: what each face of `preset` carries in `layout`."""
     depth, how, extra = FINISHES[finish]
     value, symbol = FACES[preset]
-    words = {value_face: value, "bottom" if value_face == "top" else "top": symbol}
+    text = {VALUE: value, SYMBOL: symbol, TROLLEY: TROLLEY_GLYPH}
     config: dict[str, Value] = {"Coin": preset}
     config |= extra
-    for face, text in words.items():
-        prefix = face.capitalize()
+    for prefix, kind in zip(("Top", "Bottom"), LAYOUTS[layout], strict=True):
         config |= {
-            f"{prefix}Font": FONT,
-            f"{prefix}_text": text,
+            f"{prefix}Font": emoji_font.FAMILY if kind == TROLLEY else FONT,
+            f"{prefix}_text": text[kind],
             f"{prefix}_text_height": TEXT_HEIGHT,
             f"{prefix}_text_fit": "shrink",
             f"{prefix}_text_colour": INK,
@@ -106,27 +124,33 @@ def settings(preset: str, finish: str, value_face: str) -> dict[str, Value]:
     return config
 
 
-def file_name(preset: str, finish: str, value_face: str) -> str:
-    return f"{preset}-{finish}-value-{value_face}.3mf"
+def file_name(preset: str, finish: str, layout: str) -> str:
+    return f"{preset}-{finish}-{layout}.3mf"
 
 
-def variants(preset: str) -> list[tuple[str, dict[str, Value]]]:
+def variants(preset: str, layouts: tuple[str, ...] = tuple(LAYOUTS)) -> list[tuple[str, dict[str, Value]]]:
     return [
-        (file_name(preset, finish, face), settings(preset, finish, face))
+        (file_name(preset, finish, layout), settings(preset, finish, layout))
         for finish in FINISHES
-        for face in VALUE_FACES
+        for layout in layouts
     ]
 
 
-def render_preset(preset: str, out: Path) -> list[Path]:
-    """Render every file for `preset` into `out`, failing on any engine warning."""
+def render_preset(preset: str, out: Path, layouts: tuple[str, ...] = tuple(LAYOUTS)) -> list[Path]:
+    """Render the files of `layouts` for `preset` into `out`, failing on any engine warning.
+
+    A layout with the trolley needs the emoji font, which is fetched and placed beside the model: OpenSCAD
+    finds a font file in the directory of the model it renders.
+    """
     out.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
     # The engine sees only the directory beside the model, which a container runtime must be able to mount,
     # so the scratch directory goes inside `out` rather than the system temporary one.
     with tempfile.TemporaryDirectory(dir=out, prefix=".work-") as work:
         scad = Path(shutil.copy(MODEL, Path(work) / MODEL.name))
-        for name, config in variants(preset):
+        if any(needs_emoji_font(layout) for layout in layouts):
+            shutil.copy(emoji_font.fetch(), Path(work) / "NotoEmoji.ttf")
+        for name, config in variants(preset, layouts):
             result = render(scad, scad.parent / name, config)
             if result.warnings:
                 raise RuntimeError(f"{name}: {result.warnings}")
@@ -143,11 +167,16 @@ def main() -> None:
     one = commands.add_parser("render", help="render every file for one preset")
     one.add_argument("preset", choices=sorted(FACES))
     one.add_argument("out", type=Path)
+    one.add_argument("--layouts", default=",".join(LAYOUTS), help="comma-separated layouts to render")
     args = parser.parse_args()
     if args.command == "list":
         print(json.dumps(list(FACES)))
     else:
-        for path in render_preset(args.preset, args.out):
+        chosen = tuple(args.layouts.split(","))
+        unknown = [layout for layout in chosen if layout not in LAYOUTS]
+        if unknown:
+            parser.error(f"unknown layouts: {unknown}")
+        for path in render_preset(args.preset, args.out, chosen):
             print(path, flush=True)
 
 
