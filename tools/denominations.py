@@ -180,8 +180,9 @@ def variants(preset: str, layouts: tuple[str, ...] = tuple(LAYOUTS)) -> list[tup
 def render_preset(preset: str, out: Path, layouts: tuple[str, ...] = tuple(LAYOUTS)) -> list[Path]:
     """Render the files of `layouts` for `preset` into `out`, failing on any engine warning.
 
-    A layout with the trolley needs the emoji font, which is fetched and placed beside the model: OpenSCAD
-    finds a font file in the directory of the model it renders.
+    A layout with the trolley needs the emoji font. OpenSCAD only loads a font file that a model pulls in with
+    `use`, so those files are rendered through a one-line wrapper that does, beside the font and the model;
+    without it the engine silently draws a plain box where the trolley should be.
     """
     out.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
@@ -189,10 +190,13 @@ def render_preset(preset: str, out: Path, layouts: tuple[str, ...] = tuple(LAYOU
     # so the scratch directory goes inside `out` rather than the system temporary one.
     with tempfile.TemporaryDirectory(dir=out, prefix=".work-") as work:
         scad = Path(shutil.copy(MODEL, Path(work) / MODEL.name))
+        entry = scad
         if any(needs_emoji_font(layout) for layout in layouts):
-            shutil.copy(emoji_font.fetch(), Path(work) / "NotoEmoji.ttf")
+            shutil.copy(emoji_font.fetch(), scad.parent / "NotoEmoji.ttf")
+            entry = scad.parent / "with-emoji-font.scad"
+            entry.write_text(f"use <NotoEmoji.ttf>\ninclude <{scad.name}>\n")
         for name, config in variants(preset, layouts):
-            result = render(scad, scad.parent / name, config)
+            result = render(entry, scad.parent / name, config)
             if result.warnings:
                 raise RuntimeError(f"{name}: {result.warnings}")
             written.append(Path(shutil.move(result.output, out / name)))

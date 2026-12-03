@@ -170,3 +170,40 @@ def test_raised_text_in_pockets_on_a_thin_coin_never_passes_the_faces(model: Pat
     assert high <= 1.0 + 1e-3
     assert mesh.bounds()[0][2] == pytest.approx(0, abs=1e-3)
     assert mesh.bounds()[1][2] == pytest.approx(1.0, abs=1e-3)
+
+
+@pytest.mark.parametrize(("cull", "shells"), [(True, 1), (False, 2)])
+def test_a_cut_through_o_loses_its_floating_middle_unless_asked_to_keep_it(
+    model: Path, cull: bool, shells: int
+) -> None:
+    mesh = lettered(
+        model,
+        Top_text="O",
+        Top_text_height=10,
+        Top_text_right_through=True,
+        Top_text_finish="cutout",
+        Cull_loose_pieces=cull,
+    )
+
+    assert len(mesh.shells()) == shells
+
+
+def test_culling_fills_a_cut_through_o_to_a_solid_hole(model: Path) -> None:
+    kept = lettered(
+        model,
+        Top_text="O",
+        Top_text_height=10,
+        Top_text_right_through=True,
+        Top_text_finish="cutout",
+        Cull_loose_pieces=False,
+    )
+    culled = lettered(
+        model,
+        Top_text="O",
+        Top_text_height=10,
+        Top_text_right_through=True,
+        Top_text_finish="cutout",
+        Cull_loose_pieces=True,
+    )
+
+    assert culled.volume() < kept.volume() - 5

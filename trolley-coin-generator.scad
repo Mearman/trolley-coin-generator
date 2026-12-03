@@ -351,6 +351,11 @@ Bottom_text_move_up = 0; // [-12:0.1:12]
 Bottom_text_turn = 0; // [-180:1:180]
 
 /* [Holes and pockets] */
+// Cut-through designs lose the coin pieces they would leave floating, such as the inside of an O or the cells of a grid. Turn off to keep them as loose pieces.
+
+// Drop loose pieces
+Cull_loose_pieces = true;
+
 // Right through
 Centre_hole = "off"; // [off:None, circle:Circle, outline:Coin outline]
 
@@ -1016,6 +1021,14 @@ module raised_solid(face, slot) {
 
 // The solid a slot occupies. With `cutter` it is larger, for removing from the body: its floor by `GAP`, its sides by
 // the space the slot needs around it.
+
+// The area a design that goes right through takes out of the coin. Filling its holes also removes the pieces of coin
+// they enclose, which would otherwise print as loose parts.
+module through_area(face, slot) {
+  if (Cull_loose_pieces) fill() slot_area(face, slot);
+  else slot_area(face, slot);
+}
+
 module image_solid(face, slot, cutter) {
   under = cutter ? GAP : 0;
   side = cutter ? space_around(face, slot) : 0;
@@ -1023,7 +1036,7 @@ module image_solid(face, slot, cutter) {
   if (raised(face, slot)) raised_solid(face, slot);
   else if (slot == TEXT ? THROUGH_TEXT : THROUGH)
     difference() {
-      translate([0, 0, -over]) linear_extrude(THICKNESS + 2 * over) offset(delta=side, chamfer=true) slot_area(face, slot);
+      translate([0, 0, -over]) linear_extrude(THICKNESS + 2 * over) offset(delta=side, chamfer=true) through_area(face, slot);
       // Text on either face lies on top of artwork that goes right through.
       if (slot != TEXT)
         for (other = [0, 1])
