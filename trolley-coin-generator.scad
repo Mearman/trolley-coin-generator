@@ -11,6 +11,9 @@ Coin_colour = "#C0C0C0"; // color
 // Then add it below
 Artwork_faces = "off"; // [off:No artwork, top:Top, bottom:Bottom, both:Both faces, through:Right through the coin]
 
+// So it reads from below
+Mirror_bottom = true;
+
 /* [Top artwork] */
 // Kind you upload
 Top_file_type = "png"; // [png:PNG, svg:SVG]
@@ -867,7 +870,7 @@ module fit_art(face) {
 module placed_art(face, slot) {
   intersection() {
     offset(delta=-Rim_margin) coin_outline();
-    mirror([face, 0, 0])
+    mirror([Mirror_bottom ? face : 0, 0, 0])
       translate([artwork(face, Top_move_right, Bottom_move_right), artwork(face, Top_move_up, Bottom_move_up)])
         fit_art(face) {
           centred_on() {
@@ -934,7 +937,7 @@ module text_area(face) {
   layout = wording(face, Top_text_shape, Bottom_text_shape);
   intersection() {
     offset(delta=-Rim_margin) coin_outline();
-    mirror([face, 0, 0])
+    mirror([Mirror_bottom ? face : 0, 0, 0])
       translate([wording(face, Top_text_move_right, Bottom_text_move_right), wording(face, Top_text_move_up, Bottom_text_move_up)])
         rotate(wording(face, Top_text_turn, Bottom_text_turn)) {
           if (layout == "line" && wording(face, Top_text_fit, Bottom_text_fit) == "shrink")
