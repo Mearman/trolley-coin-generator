@@ -21,12 +21,12 @@ openscad-testkit = { git = "https://github.com/Mearman/openscad-testkit" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tests"]
+pythonpath = ["tests", "tools"]
 
 [tool.mypy]
 strict = true
-mypy_path = "tests"
-files = ["tests"]
+mypy_path = "tests:tools"
+files = ["tests", "tools"]
 
 [tool.ruff]
 line-length = 110
