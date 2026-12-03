@@ -78,6 +78,21 @@ def test_bottom_text_is_mirrored_and_can_repeat_the_top(model: Path) -> None:
     assert span(mesh, 2, RED)[0] == 0
 
 
+def test_bottom_text_can_be_a_straight_copy_of_the_top(model: Path) -> None:
+    mesh = lettered(
+        model,
+        Top_text="L",
+        Top_text_move_right=4,
+        Bottom_text_copies_top=True,
+        Bottom_text_colour=RED,
+        Top_text_height=5,
+        Mirror_bottom=False,
+    )
+
+    assert span(mesh, 0, RED) == pytest.approx(span(mesh, 0), abs=1e-3)
+    assert span(mesh, 2, RED)[0] == 0
+
+
 @pytest.mark.parametrize("style", ["colour", "cutout"])
 def test_text_can_go_right_through(model: Path, style: str) -> None:
     mesh = lettered(

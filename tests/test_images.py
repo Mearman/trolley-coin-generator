@@ -102,6 +102,15 @@ def test_bottom_artwork_is_mirrored_so_it_reads_from_below(model: Path) -> None:
     assert heights(bottom) == [0, 0.6]
 
 
+def test_bottom_artwork_can_be_a_straight_copy_of_the_top(model: Path) -> None:
+    png(model, *LOPSIDED)
+
+    top = coloured(on(model, "top"), INK)
+    bottom = coloured(on(model, "bottom", Bottom_file_type="png", Mirror_bottom=False), INK)
+
+    assert lean(bottom) == pytest.approx(lean(top), abs=0.05)
+
+
 def test_both_faces_can_share_artwork_with_their_own_colour_and_depth(model: Path) -> None:
     png(model, SQUARE)
 
