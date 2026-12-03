@@ -92,7 +92,7 @@ TROLLEY_GLYPH = "\U0001f6d2"
 
 # Layout name: (top face, bottom face). The name says where the value sits for the mixed layouts; `-one`
 # marks the top face only and leaves the bottom plain; `-both` repeats one design on each face, each reading
-# correctly.
+# correctly; `-straight` repeats it unmirrored, at the same place.
 LAYOUTS: dict[str, tuple[str, str | None]] = {
     "value-top": (VALUE, SYMBOL),
     "value-bottom": (SYMBOL, VALUE),
@@ -101,10 +101,18 @@ LAYOUTS: dict[str, tuple[str, str | None]] = {
     "value-both": (VALUE, VALUE),
     "symbol-both": (SYMBOL, SYMBOL),
     "trolley-both": (TROLLEY, TROLLEY),
+    "value-straight": (VALUE, VALUE),
+    "symbol-straight": (SYMBOL, SYMBOL),
+    "trolley-straight": (TROLLEY, TROLLEY),
     "value-one": (VALUE, None),
     "symbol-one": (SYMBOL, None),
     "trolley-one": (TROLLEY, None),
 }
+
+
+# Layouts whose bottom face is a straight copy of the top at the same place, so it looks reversed from below,
+# instead of being mirrored to read correctly.
+STRAIGHT = ("value-straight", "symbol-straight", "trolley-straight")
 
 
 def needs_emoji_font(layout: str) -> bool:
@@ -139,6 +147,8 @@ def settings(preset: str, finish: str, layout: str) -> dict[str, Value]:
     config |= extra
     if (faces := pocket_faces(layout, finish)) is not None:
         config["Pocket_faces"] = faces
+    if layout in STRAIGHT:
+        config["Mirror_bottom"] = False
     for prefix, kind in zip(("Top", "Bottom"), LAYOUTS[layout], strict=True):
         if kind is None:
             continue

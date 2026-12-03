@@ -106,3 +106,12 @@ def test_these_finishes_keep_the_coin_thickness(tmp_path: Path, finish: str, lay
     assert not done.warnings
     assert min(m.bounds()[0][2] for m in meshes) == pytest.approx(0, abs=1e-3)
     assert max(m.bounds()[1][2] for m in meshes) == pytest.approx(thicknesses()["eur_1"], abs=1e-3)
+
+
+@pytest.mark.parametrize("layout", denominations.STRAIGHT)
+def test_a_straight_layout_copies_the_top_without_mirroring_it(layout: str) -> None:
+    config = denominations.settings("gbp_1", "inlaid", layout)
+    assert config["Mirror_bottom"] is False
+    assert config["Top_text"] == config["Bottom_text"]
+    for other in ("value-both", "value-one"):
+        assert "Mirror_bottom" not in denominations.settings("gbp_1", "inlaid", other)
