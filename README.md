@@ -140,7 +140,7 @@ uv run pytest
 
 ### Denomination files
 
-`tools/denominations.py` renders every coin preset with a value, a currency symbol or a trolley on each face, one `.3mf` per finish and per layout. The finishes are `inlaid`, `sunk`, `raised` (which makes the coin thicker) and `raised-in-pocket` (which keeps the coin's thickness). The layouts are `value-top` and `value-bottom` (the value on that face, the currency symbol opposite), `value-top-trolley` and `value-bottom-trolley` (the trolley opposite the value), and `value-both`, `symbol-both` and `trolley-both` (the same design on both faces). A coin worth less than one whole unit carries its own small-unit sign, such as the cent sign or `p`.
+`tools/denominations.py` renders every coin preset with a value, a currency symbol or a trolley on each face, one `.3mf` per finish and per layout. The finishes are `inlaid`, `sunk`, `raised-in-pocket` (raised work standing in a pocket as deep as it is tall, so the coin keeps its thickness) and `through-cut` and `through-colour` (the design cut or coloured right through the coin, so it shows on both faces, mirrored on the back as a hole is). The layouts are `value-top` and `value-bottom` (the value on that face, the currency symbol opposite), `value-top-trolley` and `value-bottom-trolley` (the trolley opposite the value), `value-both`, `symbol-both` and `trolley-both` (the same design on both faces, each reading correctly), and `value-one`, `symbol-one` and `trolley-one` (the top face only, the bottom left plain). The through finishes only apply to the one-sided layouts. A coin worth less than one whole unit carries its own small-unit sign, such as the cent sign or `p`.
 
 ```bash
 uv run python tools/denominations.py list
