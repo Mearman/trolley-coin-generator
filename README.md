@@ -138,6 +138,17 @@ uv sync
 uv run pytest
 ```
 
+### Denomination files
+
+`tools/denominations.py` renders every coin preset with its value on one face and its currency symbol on the other, one `.3mf` per finish and per face that carries the value. The finishes are `inlaid`, `sunk`, `raised` (which makes the coin thicker) and `raised-in-pocket` (which keeps the coin's thickness). A coin worth less than one whole unit carries its own small-unit sign, such as the cent sign or `p`.
+
+```bash
+uv run python tools/denominations.py list
+uv run python tools/denominations.py render gbp_1 out/gbp_1
+```
+
+The Denominations workflow renders every preset in parallel when the model or the tool changes (or on request) and uploads the files as one `denominations` artifact. Adding a preset to the model needs its value and symbol in the tool's `FACES` table; a test fails until it has them.
+
 ## Help
 
 Open an [issue](https://github.com/Mearman/trolley-coin-generator/issues). A caliper measurement of a coin that does not fit is especially welcome.
