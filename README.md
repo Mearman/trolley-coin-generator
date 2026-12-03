@@ -149,6 +149,12 @@ uv run python tools/denominations.py render gbp_1 out/gbp_1
 
 The Denominations workflow renders every preset in parallel when the model or the tool changes (or on request) and uploads the files as one `denominations` artifact. Adding a preset to the model needs its value and symbol in the tool's `FACES` table; a test fails until it has them.
 
+### Releases
+
+Every push to `main` runs [semantic-release](https://semantic-release.org), which reads the conventional commits since the last tag: `feat` releases a minor version, `fix`, `perf` and `revert` a patch, and a breaking change a major one; documentation, tests, refactors, build and CI changes release nothing. It tags the commit and creates the GitHub release with generated notes, and commits nothing back.
+
+The release workflow then renders the models and pictures from the tagged commit and attaches them to the release: `trolley-coin-generator.scad`, `denominations.zip` (every `.3mf`, one folder per preset), `pictures.zip` (both faces of every preset) and `contact-sheet.png`. None of them is committed, and the `.gitignore` keeps `.3mf` files out. To attach them to an existing release, run the workflow by hand with its tag.
+
 ## Help
 
 Open an [issue](https://github.com/Mearman/trolley-coin-generator/issues). A caliper measurement of a coin that does not fit is especially welcome.
