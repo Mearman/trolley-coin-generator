@@ -125,7 +125,7 @@ It has no effect on colour that goes right through, which would come loose: that
 - **In Bambu Studio, MakerWorld's 3MF does not keep the depth of coloured shapes unless you ask it to.** The colour is painted onto the surface and the slicer decides how many layers it goes down (5 from the top and 3 from the bottom with the exported settings). Both faces still show the colour. [`Keep_colour_depth`](#colour-depth) changes this for shapes with a floor. Cutouts are shapes in the model itself.
 - On MakerWorld, an upload slot left empty puts MakerWorld's sample logo on the coin. What else has been checked there is in the [publishing checklist](docs/makerworld.md).
 - Large or grainy images, and several brightness bands, take much longer to render and may exceed MakerWorld's time limit.
-- Cutting artwork or text right through drops enclosed islands, such as the middle of an `O`.
+- Cutting artwork or text right through removes the pieces of coin it would leave floating, such as the middle of an `O` or the cells of a grid, so each such design becomes one open window. Turn `Cull_loose_pieces` off to keep them as loose pieces.
 - Curved text estimates letter widths; adjust `Top_letter_spacing` or `Bottom_letter_spacing` by eye.
 - With an uploaded SVG outline the keyring hole is placed from the diameter you enter, so check it sits inside the shape.
 

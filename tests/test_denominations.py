@@ -6,6 +6,7 @@ from pathlib import Path
 import denominations
 import emoji_font
 import pytest
+from artwork import coloured
 from openscad_testkit import Value, read_3mf, render
 from test_static import SOURCE, dropdown_ids
 
@@ -115,3 +116,15 @@ def test_a_straight_layout_copies_the_top_without_mirroring_it(layout: str) -> N
     assert config["Top_text"] == config["Bottom_text"]
     for other in ("value-both", "value-one"):
         assert "Mirror_bottom" not in denominations.settings("gbp_1", "inlaid", other)
+
+
+def test_the_trolley_is_drawn_not_a_missing_glyph_box(tmp_path: Path) -> None:
+    paths = denominations.render_preset("eur_1", tmp_path / "out", ("trolley-one",))
+    [path] = [p for p in paths if p.name == "eur_1-inlaid-trolley-one.3mf"]
+
+    [mesh] = read_3mf(path)
+    ink = coloured(mesh, denominations.INK)
+    xs = [x for shell in ink for x, _, _ in shell.vertices]
+    ys = [y for shell in ink for _, y, _ in shell.vertices]
+    box = (max(xs) - min(xs)) * (max(ys) - min(ys)) * denominations.RELIEF
+    assert sum(shell.volume() for shell in ink) < 0.5 * box, "a filled box means the font was not found"
