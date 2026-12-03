@@ -156,11 +156,19 @@ def test_each_face_chooses_outlines_for_itself(model: Path) -> None:
 def test_raised_artwork_in_a_recess_keeps_the_coin_thickness(model: Path) -> None:
     png(model, SQUARE)
 
+    # The pocket is as deep as the artwork is tall, whatever depth the setting names, so the artwork ends level with the face.
     mesh = on(model, Top_colour_1_depth=HEIGHT, Pocket_faces="top", Pocket_diameter=20, Pocket_depth=0.8)
 
-    floor = THICKNESS - 0.8
-    assert heights_of(mesh, INK) == pytest.approx((floor, floor + HEIGHT), abs=0.002)
+    assert heights_of(mesh, INK) == pytest.approx((THICKNESS - HEIGHT, THICKNESS), abs=0.002)
     assert mesh.bounds()[1][2] == pytest.approx(THICKNESS, abs=1e-3)
+
+
+def test_a_pocket_with_nothing_raised_in_it_keeps_its_own_depth(model: Path) -> None:
+    png(model, SQUARE)
+
+    mesh = on(model, Top_colour_1_depth=-0.3, Pocket_faces="top", Pocket_diameter=20, Pocket_depth=0.8)
+
+    assert heights_of(mesh, INK) == pytest.approx((THICKNESS - 0.8 - 0.3, THICKNESS - 0.8), abs=0.002)
 
 
 def test_holes_go_through_raised_artwork(model: Path) -> None:
