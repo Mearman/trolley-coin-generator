@@ -115,3 +115,37 @@ def test_curved_letters_do_not_run_into_each_other(model: Path, layout: str, wor
     mesh = lettered(model, Top_text=word, Top_text_shape=layout, Top_text_height=size)
 
     assert len(coloured(mesh, INK)) == len(word), "letters that touch merge into one piece"
+
+
+@pytest.mark.parametrize("pocket", [0.3, 1.4])
+def test_raised_text_in_a_pocket_ends_level_with_the_face_whatever_the_pocket_setting(model: Path, pocket: float) -> None:
+    mesh = lettered(
+        model, Top_text="II", Top_text_height=6, Top_text_depth=0.6, Pocket_faces="top", Pocket_diameter=20, Pocket_depth=pocket
+    )
+
+    assert span(mesh, 2) == pytest.approx((THICKNESS - 0.6, THICKNESS), abs=2e-3)
+    assert mesh.bounds()[1][2] == pytest.approx(THICKNESS, abs=1e-3)
+
+
+def test_raised_text_in_pockets_on_a_thin_coin_never_passes_the_faces(model: Path) -> None:
+    mesh = build(
+        model,
+        Coin="custom",
+        Custom_thickness=1.0,
+        TopFont=FONT,
+        BottomFont=FONT,
+        Top_text="II",
+        Bottom_text="II",
+        Top_text_height=6,
+        Bottom_text_height=6,
+        Top_text_depth=0.6,
+        Bottom_text_depth=0.6,
+        Pocket_faces="both",
+        Pocket_diameter=20,
+    )
+
+    low, high = span(mesh, 2)
+    assert low >= -1e-3
+    assert high <= 1.0 + 1e-3
+    assert mesh.bounds()[0][2] == pytest.approx(0, abs=1e-3)
+    assert mesh.bounds()[1][2] == pytest.approx(1.0, abs=1e-3)
