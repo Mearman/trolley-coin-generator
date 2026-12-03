@@ -73,6 +73,9 @@ FACES: dict[str, tuple[str, str]] = {
     "aed_1": ("1", "AED"),
 }
 
+# The settings that put a design in a pocket outlining the coin, as deep as the model finds fit for it.
+POCKET: dict[str, Value] = {"Pocket_shape": "outline", "Pocket_rim": POCKET_RIM}
+
 # Finish: (signed depth, how the text is made, extra settings). Negative goes into the face, positive rises.
 # `raised-in-pocket` stands in a pocket as deep as the work is tall, so the coin keeps its thickness; plain
 # raised work thickens the coin, so there is no such finish. `sunk-floor` is `sunk` with a thin layer of the
@@ -82,13 +85,16 @@ FINISHES: dict[str, tuple[float, str, dict[str, Value]]] = {
     "inlaid": (-RELIEF, "colour", {}),
     "sunk": (-RELIEF, "cutout", {}),
     "sunk-floor": (-RELIEF, "cutout", {}),
-    "raised-in-pocket": (RELIEF, "colour", {"Pocket_shape": "outline", "Pocket_rim": POCKET_RIM}),
+    "raised-in-pocket": (RELIEF, "colour", POCKET),
     "through-cut": (-RELIEF, "cutout", {"Top_text_right_through": True}),
     "through-colour": (-RELIEF, "colour", {"Top_text_right_through": True}),
 }
-THROUGH = ("through-cut", "through-colour")
+# Every finish but the raised one has a twin whose design sits in a pocket cut into the face, named `<finish>-pocket`.
+# The raised finish only exists in a pocket, so it keeps its own name.
+FINISHES |= {f"{name}-pocket": (depth, how, extra | POCKET | {"Pocket_depth": RELIEF}) for name, (depth, how, extra) in list(FINISHES.items()) if "pocket" not in name}
+THROUGH = tuple(name for name in FINISHES if name.startswith("through"))
 # Finishes that leave a thin coloured layer in the text's recess, in the ink colour, and how thick it is.
-FLOORED = {"sunk-floor": 0.2}
+FLOORED = {"sunk-floor": 0.2, "sunk-floor-pocket": 0.2}
 
 # What a face carries: the preset's value, its currency symbol, the trolley, or nothing.
 VALUE, SYMBOL, TROLLEY = "value", "symbol", "trolley"
@@ -134,7 +140,7 @@ def compatible(finish: str, layout: str) -> bool:
 
 def pocket_faces(layout: str, finish: str) -> str | None:
     """Which faces get a pocket for `raised-in-pocket`: those that carry a design."""
-    if finish != "raised-in-pocket":
+    if "pocket" not in finish:
         return None
     top, bottom = LAYOUTS[layout]
     return "both" if bottom is not None else "top"
