@@ -45,6 +45,16 @@ def test_plain_raised_work_is_not_offered() -> None:
     assert "raised" not in denominations.FINISHES
 
 
+def test_every_finish_but_the_raised_one_comes_with_and_without_a_pocket() -> None:
+    plain = [name for name in denominations.FINISHES if "pocket" not in name]
+    assert plain
+    for name in plain:
+        config = denominations.settings("gbp_1", f"{name}-pocket", "value-one")
+        assert config["Pocket_faces"] == "top"
+        assert "Pocket_faces" not in denominations.settings("gbp_1", name, "value-one")
+        assert config["Top_text_depth"] == denominations.settings("gbp_1", name, "value-one")["Top_text_depth"]
+
+
 def test_a_pocket_is_cut_on_each_marked_face_only() -> None:
     both = denominations.settings("gbp_1", "raised-in-pocket", "value-both")
     one = denominations.settings("gbp_1", "raised-in-pocket", "value-one")
@@ -92,7 +102,7 @@ def test_raised_in_a_pocket_pairs_the_depths_with_one_setting_each() -> None:
     assert "Pocket_depth" not in config, "the model sizes the pocket from the raised work"
 
 
-@pytest.mark.parametrize("finish", ["inlaid", "sunk", "raised-in-pocket"])
+@pytest.mark.parametrize("finish", [name for name in denominations.FINISHES if not name.startswith("through")])
 @pytest.mark.parametrize("layout", ["value-top", "value-both", "trolley-both", "value-one"])
 def test_these_finishes_keep_the_coin_thickness(tmp_path: Path, finish: str, layout: str) -> None:
     scad = tmp_path / denominations.MODEL.name
