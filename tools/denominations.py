@@ -75,16 +75,20 @@ FACES: dict[str, tuple[str, str]] = {
 
 # Finish: (signed depth, how the text is made, extra settings). Negative goes into the face, positive rises.
 # `raised-in-pocket` stands in a pocket as deep as the work is tall, so the coin keeps its thickness; plain
-# raised work thickens the coin, so there is no such finish. The two `through` finishes cut or colour the text
-# right through the coin, which shows it on both faces, so they only apply to a layout with one marked face.
+# raised work thickens the coin, so there is no such finish. `sunk-floor` is `sunk` with a thin layer of the
+# ink colour at the bottom of the recess. The two `through` finishes cut or colour the text right through the
+# coin, which shows it on both faces, so they only apply to a layout with one marked face.
 FINISHES: dict[str, tuple[float, str, dict[str, Value]]] = {
     "inlaid": (-RELIEF, "colour", {}),
     "sunk": (-RELIEF, "cutout", {}),
+    "sunk-floor": (-RELIEF, "cutout", {}),
     "raised-in-pocket": (RELIEF, "colour", {"Pocket_shape": "outline", "Pocket_rim": POCKET_RIM}),
     "through-cut": (-RELIEF, "cutout", {"Top_text_right_through": True}),
     "through-colour": (-RELIEF, "colour", {"Top_text_right_through": True}),
 }
 THROUGH = ("through-cut", "through-colour")
+# Finishes that leave a thin coloured layer in the text's recess, in the ink colour, and how thick it is.
+FLOORED = {"sunk-floor": 0.2}
 
 # What a face carries: the preset's value, its currency symbol, the trolley, or nothing.
 VALUE, SYMBOL, TROLLEY = "value", "symbol", "trolley"
@@ -152,6 +156,8 @@ def settings(preset: str, finish: str, layout: str) -> dict[str, Value]:
     for prefix, kind in zip(("Top", "Bottom"), LAYOUTS[layout], strict=True):
         if kind is None:
             continue
+        if finish in FLOORED:
+            config |= {f"{prefix}_text_floor": FLOORED[finish], f"{prefix}_text_floor_colour": INK}
         config |= {
             f"{prefix}Font": emoji_font.FAMILY if kind == TROLLEY else FONT,
             f"{prefix}_text": text[kind],

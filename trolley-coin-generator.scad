@@ -273,6 +273,14 @@ Top_text_finish = "colour"; // [colour:Coloured, cutout:Cut out]
 // - sinks, + raises
 Top_text_depth = -0.6; // [-2:0.1:2]
 
+// Cut out text keeps this coloured layer at the bottom of its recess
+
+// Coloured floor, mm
+Top_text_floor = 0; // [0:0.1:1]
+
+// Filament
+Top_text_floor_colour = "#C0C0C0"; // color
+
 // Straight or curved
 Top_text_shape = "line"; // [line:Straight, arc_top:Curved along the top, arc_bottom:Curved along the bottom]
 
@@ -332,6 +340,14 @@ Bottom_text_finish = "colour"; // [colour:Coloured, cutout:Cut out]
 
 // - sinks, + raises
 Bottom_text_depth = -0.6; // [-2:0.1:2]
+
+// Cut out text keeps this coloured layer at the bottom of its recess
+
+// Coloured floor, mm
+Bottom_text_floor = 0; // [0:0.1:1]
+
+// Filament
+Bottom_text_floor_colour = "#C0C0C0"; // color
 
 // Straight or curved
 Bottom_text_shape = "line"; // [line:Straight, arc_top:Curved along the top, arc_bottom:Curved along the bottom]
@@ -1065,6 +1081,32 @@ color(Coin_colour) difference() {
   for (face = [0, 1], slot = marks_on(face))
     if (!raised(face, slot)) image_solid(face, slot, true);
 }
+
+// The coloured layer at the bottom of a cut out text's recess: the thickness asked for, leaving the recess at least a print layer deep.
+function text_floor(face) =
+  texted(face) && style_of(face, TEXT) == "cutout" && !THROUGH_TEXT && !raised(face, TEXT)
+    ? max(0, min(wording(face, Top_text_floor, Bottom_text_floor), image_depth_of(face, TEXT) - MIN_LAYER))
+    : 0;
+
+for (face = [0, 1])
+  if (text_floor(face) > 0)
+    color(wording(face, Top_text_floor_colour, Bottom_text_floor_colour)) difference() {
+      union() {
+        from_face(face, image_depth_of(face, TEXT) - text_floor(face), text_floor(face), 0, 0)
+          difference() {
+            text_area(face);
+            if (recessed(face)) recess_shape_2d();
+          }
+        // Text over a pocket sits on the pocket's floor.
+        if (recessed(face))
+          from_face(face, recess_depth_of(face) + image_depth_of(face, TEXT) - text_floor(face), text_floor(face), 0, 0)
+            intersection() {
+              text_area(face);
+              recess_shape_2d();
+            }
+      }
+      voids();
+    }
 
 for (face = [0, 1], slot = marks_on(face))
   if (style_of(face, slot) != "cutout")
