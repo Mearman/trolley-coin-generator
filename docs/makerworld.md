@@ -35,7 +35,7 @@ Behaviour that the local tests cannot show. Details of what has been seen are in
 Make a trolley (cart) token that fits your coin slot. Pick a real coin or enter your own size, add a centre hole, a pocket or a keyring hole, and put your own artwork and text on it.
 
 1. Under **Coin**, choose your coin and its colour.
-2. For artwork, set **Artwork faces**, then under **Top artwork** choose PNG or SVG, upload it, and set its colour, finish and depth. A negative depth goes into the face and a positive one raises the artwork; **Top outlines only** draws a line round each shape. Raised work makes the coin thicker unless it sits in a pocket.
+2. For artwork, set **Artwork faces**, then under **Top artwork** choose PNG or SVG, upload it, and set its colour, finish and depth. A negative depth goes into the face and a positive one raises the artwork; **Top outlines only** draws a line round each shape. Raised work makes the coin thicker unless it sits in a pocket, which is made as deep as the work is tall.
 3. For several colours, open **Top: more colours** and set **Top colours from**; separate SVG files need the same page size. To cut each colour through as its own hole, set **Artwork faces** to **Right through the coin** and every colour's finish to **Cut out**.
 4. For text, type it under **Top text** or **Bottom text**.
 5. Optionally add a hole, pocket or keyring hole under **Holes and pockets**. For a size not listed, choose **Custom coin** as the coin and fill in the **Custom coin** section.
