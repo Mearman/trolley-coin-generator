@@ -1023,9 +1023,10 @@ module raised_solid(face, slot) {
 // the space the slot needs around it.
 
 // The area a design that goes right through takes out of the coin. Filling its holes also removes the pieces of coin
-// they enclose, which would otherwise print as loose parts.
-module through_area(face, slot) {
-  if (Cull_loose_pieces) fill() slot_area(face, slot);
+// they enclose, which would otherwise print as loose parts. The colour that fills the cut keeps its drawn shape, so
+// a colour nested inside another keeps its own place.
+module through_area(face, slot, cutter) {
+  if (cutter && Cull_loose_pieces) fill() slot_area(face, slot);
   else slot_area(face, slot);
 }
 
@@ -1036,7 +1037,7 @@ module image_solid(face, slot, cutter) {
   if (raised(face, slot)) raised_solid(face, slot);
   else if (slot == TEXT ? THROUGH_TEXT : THROUGH)
     difference() {
-      translate([0, 0, -over]) linear_extrude(THICKNESS + 2 * over) offset(delta=side, chamfer=true) through_area(face, slot);
+      translate([0, 0, -over]) linear_extrude(THICKNESS + 2 * over) offset(delta=side, chamfer=true) through_area(face, slot, cutter);
       // Text on either face lies on top of artwork that goes right through.
       if (slot != TEXT)
         for (other = [0, 1])
