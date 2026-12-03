@@ -9,3 +9,6 @@ build/
 *.stl
 /default.png
 /default.svg
+node_modules/
+/out/
+/assets/
