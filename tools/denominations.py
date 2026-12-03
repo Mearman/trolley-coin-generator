@@ -74,22 +74,26 @@ FACES: dict[str, tuple[str, str]] = {
 }
 
 # Finish: (signed depth, how the text is made, extra settings). Negative goes into the face, positive rises.
+# `raised-in-pocket` stands in a pocket as deep as the work is tall, so the coin keeps its thickness; plain
+# raised work thickens the coin, so there is no such finish. The two `through` finishes cut or colour the text
+# right through the coin, which shows it on both faces, so they only apply to a layout with one marked face.
 FINISHES: dict[str, tuple[float, str, dict[str, Value]]] = {
     "inlaid": (-RELIEF, "colour", {}),
     "sunk": (-RELIEF, "cutout", {}),
-    "raised": (RELIEF, "colour", {}),
-    "raised-in-pocket": (
-        RELIEF,
-        "colour",
-        {"Pocket_faces": "both", "Pocket_shape": "outline", "Pocket_rim": POCKET_RIM},
-    ),
+    "raised-in-pocket": (RELIEF, "colour", {"Pocket_shape": "outline", "Pocket_rim": POCKET_RIM}),
+    "through-cut": (-RELIEF, "cutout", {"Top_text_right_through": True}),
+    "through-colour": (-RELIEF, "colour", {"Top_text_right_through": True}),
 }
-# What a face carries: the preset's value, its currency symbol, or the trolley.
+THROUGH = ("through-cut", "through-colour")
+
+# What a face carries: the preset's value, its currency symbol, the trolley, or nothing.
 VALUE, SYMBOL, TROLLEY = "value", "symbol", "trolley"
 TROLLEY_GLYPH = "\U0001f6d2"
 
-# Layout name: (top face, bottom face). The name says where the value sits for the mixed layouts.
-LAYOUTS: dict[str, tuple[str, str]] = {
+# Layout name: (top face, bottom face). The name says where the value sits for the mixed layouts; `-one`
+# marks the top face only and leaves the bottom plain; `-both` repeats one design on each face, each reading
+# correctly.
+LAYOUTS: dict[str, tuple[str, str | None]] = {
     "value-top": (VALUE, SYMBOL),
     "value-bottom": (SYMBOL, VALUE),
     "value-top-trolley": (VALUE, TROLLEY),
@@ -97,6 +101,9 @@ LAYOUTS: dict[str, tuple[str, str]] = {
     "value-both": (VALUE, VALUE),
     "symbol-both": (SYMBOL, SYMBOL),
     "trolley-both": (TROLLEY, TROLLEY),
+    "value-one": (VALUE, None),
+    "symbol-one": (SYMBOL, None),
+    "trolley-one": (TROLLEY, None),
 }
 
 
@@ -104,14 +111,37 @@ def needs_emoji_font(layout: str) -> bool:
     return TROLLEY in LAYOUTS[layout]
 
 
+def one_sided(layout: str) -> bool:
+    return LAYOUTS[layout][1] is None
+
+
+def compatible(finish: str, layout: str) -> bool:
+    """Text cut or coloured right through shows on both faces, so it needs the bottom face left free."""
+    return one_sided(layout) or finish not in THROUGH
+
+
+def pocket_faces(layout: str, finish: str) -> str | None:
+    """Which faces get a pocket for `raised-in-pocket`: those that carry a design."""
+    if finish != "raised-in-pocket":
+        return None
+    top, bottom = LAYOUTS[layout]
+    return "both" if bottom is not None else "top"
+
+
 def settings(preset: str, finish: str, layout: str) -> dict[str, Value]:
     """The model settings for one file: what each face of `preset` carries in `layout`."""
+    if not compatible(finish, layout):
+        raise ValueError(f"{finish} needs a one-sided layout, not {layout}")
     depth, how, extra = FINISHES[finish]
     value, symbol = FACES[preset]
     text = {VALUE: value, SYMBOL: symbol, TROLLEY: TROLLEY_GLYPH}
     config: dict[str, Value] = {"Coin": preset}
     config |= extra
+    if (faces := pocket_faces(layout, finish)) is not None:
+        config["Pocket_faces"] = faces
     for prefix, kind in zip(("Top", "Bottom"), LAYOUTS[layout], strict=True):
+        if kind is None:
+            continue
         config |= {
             f"{prefix}Font": emoji_font.FAMILY if kind == TROLLEY else FONT,
             f"{prefix}_text": text[kind],
@@ -133,6 +163,7 @@ def variants(preset: str, layouts: tuple[str, ...] = tuple(LAYOUTS)) -> list[tup
         (file_name(preset, finish, layout), settings(preset, finish, layout))
         for finish in FINISHES
         for layout in layouts
+        if compatible(finish, layout)
     ]
 
 
