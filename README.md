@@ -140,12 +140,14 @@ uv run pytest
 
 ### Denomination files
 
-`tools/denominations.py` renders every coin preset with its value on one face and its currency symbol on the other, one `.3mf` per finish and per face that carries the value. The finishes are `inlaid`, `sunk`, `raised` (which makes the coin thicker) and `raised-in-pocket` (which keeps the coin's thickness). A coin worth less than one whole unit carries its own small-unit sign, such as the cent sign or `p`.
+`tools/denominations.py` renders every coin preset with a value, a currency symbol or a trolley on each face, one `.3mf` per finish and per layout. The finishes are `inlaid`, `sunk`, `raised` (which makes the coin thicker) and `raised-in-pocket` (which keeps the coin's thickness). The layouts are `value-top` and `value-bottom` (the value on that face, the currency symbol opposite), `value-top-trolley` and `value-bottom-trolley` (the trolley opposite the value), and `value-both`, `symbol-both` and `trolley-both` (the same design on both faces). A coin worth less than one whole unit carries its own small-unit sign, such as the cent sign or `p`.
 
 ```bash
 uv run python tools/denominations.py list
-uv run python tools/denominations.py render gbp_1 out/gbp_1
+uv run python tools/denominations.py render gbp_1 out/gbp_1 --layouts value-both,trolley-both
 ```
+
+The trolley is drawn from the Noto Emoji font (SIL Open Font Licence), fetched at a pinned revision and checked by hash the first time a trolley layout is rendered; it is never committed. MakerWorld lists the same font as `Noto Emoji`, so the trolley can be chosen in the panel's font picker.
 
 The Denominations workflow renders every preset in parallel when the model or the tool changes (or on request) and uploads the files as one `denominations` artifact. Adding a preset to the model needs its value and symbol in the tool's `FACES` table; a test fails until it has them.
 
