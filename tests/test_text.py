@@ -207,3 +207,36 @@ def test_culling_fills_a_cut_through_o_to_a_solid_hole(model: Path) -> None:
     )
 
     assert culled.volume() < kept.volume() - 5
+
+
+def test_cut_out_text_can_keep_a_coloured_floor(model: Path) -> None:
+    mesh = lettered(
+        model,
+        Top_text="I",
+        Top_text_height=8,
+        Top_text_depth=-0.6,
+        Top_text_finish="cutout",
+        Top_text_floor=0.2,
+        Top_text_floor_colour=RED,
+    )
+
+    assert span(mesh, 2, RED) == pytest.approx((THICKNESS - 0.6, THICKNESS - 0.4), abs=2e-3)
+    plain = lettered(model, Top_text="I", Top_text_height=8, Top_text_depth=-0.6, Top_text_finish="cutout")
+    assert mesh.volume() > plain.volume(), "the floor fills the bottom of the recess, so the coin is heavier"
+    assert not coloured(plain, RED)
+
+
+def test_a_floor_never_fills_the_whole_recess(model: Path) -> None:
+    mesh = lettered(
+        model,
+        Top_text="I",
+        Top_text_height=8,
+        Top_text_depth=-0.6,
+        Top_text_finish="cutout",
+        Top_text_floor=1,
+        Top_text_floor_colour=RED,
+    )
+
+    low, high = span(mesh, 2, RED)
+    assert high - low == pytest.approx(0.4, abs=2e-3)
+    assert high == pytest.approx(THICKNESS - 0.2, abs=2e-3)

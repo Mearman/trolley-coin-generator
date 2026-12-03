@@ -128,3 +128,11 @@ def test_the_trolley_is_drawn_not_a_missing_glyph_box(tmp_path: Path) -> None:
     ys = [y for shell in ink for _, y, _ in shell.vertices]
     box = (max(xs) - min(xs)) * (max(ys) - min(ys)) * denominations.RELIEF
     assert sum(shell.volume() for shell in ink) < 0.5 * box, "a filled box means the font was not found"
+
+
+@pytest.mark.parametrize("layout", ["value-top", "value-both", "value-one"])
+def test_sunk_floor_is_sunk_with_a_thin_layer_of_ink_at_the_bottom(layout: str) -> None:
+    config = denominations.settings("gbp_1", "sunk-floor", layout)
+    assert config["Top_text_finish"] == "cutout"
+    assert config["Top_text_floor"] == denominations.FLOORED["sunk-floor"]
+    assert config["Top_text_floor_colour"] == denominations.INK
