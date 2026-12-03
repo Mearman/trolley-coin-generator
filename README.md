@@ -107,7 +107,7 @@ The sign of each depth chooses the direction: negative goes into the face, as a 
 
 - Two neighbouring colours that are both raised, or both cut out, keep `Gap_between_colours` of the coin between them so that each reads as its own piece. Set it to `0` to let them meet.
 - Outlines share the line along a boundary. They can be inlaid, sunk as grooves or raised, but not cut right through, which would free the colours.
-- Raised artwork adds to the coin's thickness, so check that it still fits your trolley. A pocket at least as deep as the artwork is high keeps the artwork below the rim.
+- Raised artwork adds to the coin's thickness, so check that it still fits your trolley. Raised work inside a pocket does not: the pocket is made as deep as the tallest raised artwork or text in it, so the work ends level with the face and the coin keeps its thickness (`Pocket_depth` then applies only to a pocket with nothing raised in it).
 - On the bottom face, raised artwork would be the only part touching the print bed. Use a pocket or sink the bottom artwork instead.
 
 ### Text

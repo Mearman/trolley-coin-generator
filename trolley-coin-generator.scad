@@ -369,7 +369,9 @@ Pocket_diameter = 15; // [4:0.1:30]
 // Coin shape only
 Pocket_rim = 2.5; // [1.2:0.1:12]
 
-// Millimetres
+// How deep the pocket goes. A pocket holding raised text or artwork is as deep as the tallest of it, so the work ends level with the face and the coin keeps its thickness.
+
+// Pocket depth, mm
 Pocket_depth = 0.6; // [0.2:0.1:1.6]
 
 // Near the edge
@@ -590,8 +592,12 @@ function outlined(face) = face == 0 ? Top_outlines_only : Bottom_outlines_only;
 // Pockets, artwork and text share the thickness above a floor, split between the faces that use any of it.
 function takes_depth(face) = recessed(face) || marked(face);
 BUDGET = (THICKNESS - MIN_FLOOR) / max(1, (takes_depth(0) ? 1 : 0) + (takes_depth(1) ? 1 : 0));
+// The tallest raised work on a face, 0 when nothing stands above it.
+function raised_height(face) = max([0, for (slot = marks_on(face)) if (raised(face, slot)) wanted_depth(face, slot)]);
+// A pocket holding raised work is as deep as that work is tall, so the work ends level with the face.
+function pocket_wanted(face) = raised_height(face) > 0 ? raised_height(face) : Pocket_depth;
 function recess_depth_of(face) =
-  recessed(face) ? min(Pocket_depth, BUDGET - (marked(face) ? MIN_LAYER : 0)) : 0;
+  recessed(face) ? min(pocket_wanted(face), BUDGET - (marked(face) ? MIN_LAYER : 0)) : 0;
 
 // The bottom may reuse the top's artwork and placement while keeping its own styles, depths and colours.
 function artwork(face, top, bottom) = face == 0 || Bottom_file_type == "same" ? top : bottom;
@@ -616,7 +622,9 @@ function signed_depth(face, slot) =
 function wanted_depth(face, slot) = abs(signed_depth(face, slot));
 // How far a slot goes into its face, or rises from it: only what goes in is limited by the floor.
 function image_depth_of(face, slot) =
-  raised(face, slot) ? wanted_depth(face, slot) : min(wanted_depth(face, slot), BUDGET - recess_depth_of(face));
+  raised(face, slot)
+    ? (recessed(face) ? min(wanted_depth(face, slot), recess_depth_of(face)) : wanted_depth(face, slot))
+    : min(wanted_depth(face, slot), BUDGET - recess_depth_of(face));
 
 function bands_of(face) =
   artwork(face, [Top_colour_1_limit, Top_colour_2_limit, Top_colour_3_limit], [Bottom_colour_1_limit, Bottom_colour_2_limit, Bottom_colour_3_limit]);
@@ -667,8 +675,8 @@ for (face = [0, 1], slot = marks_on(face)) {
 for (face = [0, 1]) {
   proud = [
     for (slot = marks_on(face))
-      if (raised(face, slot) && wanted_depth(face, slot) > recess_depth_of(face))
-        wanted_depth(face, slot) - recess_depth_of(face),
+      if (raised(face, slot) && image_depth_of(face, slot) > recess_depth_of(face))
+        image_depth_of(face, slot) - recess_depth_of(face),
   ];
   if (len(proud) > 0)
     echo(str("Raised work makes the coin up to ", max(proud), " mm thicker on the ", face == 0 ? "top" : "bottom"));
@@ -679,7 +687,7 @@ if (Centre_hole == "circle" && HOLE_DIAMETER < Centre_hole_diameter)
 if (Centre_hole == "outline" && HOLE_INSET > Centre_hole_ring)
   echo(str("Centre hole ring widened to ", HOLE_INSET, " mm to clear the keyring hole"));
 for (face = [0, 1]) {
-  if (recessed(face) && recess_depth_of(face) < Pocket_depth)
+  if (recessed(face) && recess_depth_of(face) < pocket_wanted(face))
     echo(str("Pocket depth reduced to ", recess_depth_of(face), " mm to keep a floor"));
   if (pictured(face) && !THROUGH)
     for (slot = [0:slots_of(face) - 1])
